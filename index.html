@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151515">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Juggler Lab">
+    <title>Juggler Data Lab</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">
+          <span>GOGO!</span>
+        </div>
+        <div>
+          <h1>Juggler Data Lab</h1>
+          <p>ジャグラー実戦ノート</p>
+        </div>
+      </header>
+      <nav class="tabbar" aria-label="主要画面">
+        <button data-view="home" class="active">ホーム</button>
+        <button data-view="input">入力</button>
+        <button data-view="history">履歴</button>
+        <button data-view="calendar">カレンダー</button>
+        <button data-view="schedule">予定</button>
+        <button data-view="premium">プレミア</button>
+        <button data-view="missions">ミッション</button>
+        <button data-view="titles">称号</button>
+      </nav>
+      <main id="app" tabindex="-1"></main>
+    </div>
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+    <script src="pwa.js?v=3"></script>
+  </body>
+</html>

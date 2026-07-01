@@ -1,0 +1,49 @@
+const assert = require("assert");
+const JDL = require("./logic.js");
+
+assert.strictEqual(JDL.machines.length, 9);
+assert.ok(JDL.machines.every((machine) => machine.settings.length === 6));
+assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineId === machine.id)));
+
+const rates = JDL.calcRates({ gameCount: 3000, bigCount: 12, regCount: 10, grapeCount: "" });
+assert.strictEqual(rates.bigText, "1/250.0");
+assert.strictEqual(rates.regText, "1/300.0");
+assert.strictEqual(rates.combinedText, "1/136.4");
+
+const zero = JDL.calcRates({ gameCount: 1000, bigCount: 0, regCount: 0 });
+assert.strictEqual(zero.bigText, "未発生");
+assert.strictEqual(zero.regText, "未発生");
+assert.strictEqual(zero.combinedText, "未発生");
+
+assert.strictEqual(JDL.calcProfit({ investmentYen: 10000, returnYen: 18000 }), 8000);
+
+const machine = JDL.getMachine("my-juggler-v");
+const grape = JDL.estimateGrapeFromMedals({ gameCount: 3000, bigCount: 10, regCount: 10, diffMedals: 500 }, machine);
+assert.strictEqual(grape.ok, true);
+assert.ok(Number.isFinite(grape.estimatedDenominator));
+
+const inference = JDL.inferSettings({ gameCount: 3500, bigCount: 14, regCount: 12, grapeCount: 578, grapeInputType: "actual" }, machine);
+assert.strictEqual(inference.ok, true);
+assert.strictEqual(inference.probabilities.length, 6);
+assert.ok(Math.abs(inference.probabilities.reduce((sum, item) => sum + item.percent, 0) - 100) < 0.0001);
+
+const placeholderInference = JDL.inferSettings({ gameCount: 1000, bigCount: 3, regCount: 2 }, JDL.getMachine("gogo-juggler-3"));
+assert.strictEqual(placeholderInference.ok, true);
+assert.strictEqual(placeholderInference.probabilities.length, 6);
+
+const report = JDL.monthlyReport([
+  { date: "2026-07-01", profitYen: 8000, investmentYen: 10000, returnYen: 18000, gameCount: 1000, bigCount: 4, regCount: 3 },
+  { date: "2026-07-02", profitYen: -5000, investmentYen: 15000, returnYen: 10000, gameCount: 1000, bigCount: 2, regCount: 2 }
+], "2026-07");
+assert.strictEqual(report.profitYen, 3000);
+assert.strictEqual(report.practiceDays, 2);
+assert.strictEqual(report.winRate, 0.5);
+
+const byMachine = JDL.aggregateByMachine([
+  { machineId: "my-juggler-v", gameCount: 25000, profitYen: 15000 },
+  { machineId: "gogo-juggler-3", gameCount: 8000, profitYen: -1000 }
+]);
+assert.strictEqual(byMachine.find((item) => item.machineId === "my-juggler-v").gameCount, 25000);
+assert.strictEqual(byMachine.find((item) => item.machineId === "gogo-juggler-3").profitYen, -1000);
+
+console.log("All logic tests passed.");

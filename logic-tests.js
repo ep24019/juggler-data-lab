@@ -4,6 +4,15 @@ const JDL = require("./logic.js");
 assert.strictEqual(JDL.machines.length, 9);
 assert.ok(JDL.machines.every((machine) => machine.settings.length === 6));
 assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineId === machine.id)));
+assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineName === machine.name)));
+
+const allowedPremiumTypes = new Set(Object.keys(JDL.premiumTypeLabels));
+const requiredPremiumFields = ["id", "machineId", "machineName", "name", "type", "description", "occurrenceTiming", "identificationPoint", "proofDifficulty", "isSoundPremium", "isPhotoProofPossible", "caution"];
+assert.ok(JDL.machines.every((machine) => machine.premiums.length > 0));
+assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => requiredPremiumFields.every((field) => Object.prototype.hasOwnProperty.call(premium, field)))));
+assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => allowedPremiumTypes.has(premium.type))));
+assert.ok(JDL.getMachine("im-juggler-ex").premiums.every((premium) => premium.id.startsWith("neoim_")));
+assert.ok(!JDL.getMachine("my-juggler-v").premiums.some((premium) => premium.id.startsWith("neoim_")));
 
 const rates = JDL.calcRates({ gameCount: 3000, bigCount: 12, regCount: 10, grapeCount: "" });
 assert.strictEqual(rates.bigText, "1/250.0");

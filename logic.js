@@ -10,15 +10,68 @@ var JDL = (function () {
     }));
   }
 
-  function premium(machineId, id, name, category, isSoundPremium = false, isPhotoProofPossible = true) {
-    return { id, machineId, name, description: null, category, isSoundPremium, isPhotoProofPossible };
+  const premiumTypeLabels = {
+    lamp: "ランプ系",
+    sound: "音系",
+    stop: "リール系",
+    freeze: "フリーズ系",
+    panel: "パネル系",
+    hidden: "隠し系",
+    timing: "告知タイミング系",
+    contradiction: "違和感系",
+    character: "キャラ系",
+    other: "その他"
+  };
+
+  const premiumTypeOptions = [
+    { value: "all", label: "すべて" },
+    { value: "lamp", label: premiumTypeLabels.lamp },
+    { value: "sound", label: premiumTypeLabels.sound },
+    { value: "stop", label: premiumTypeLabels.stop },
+    { value: "freeze", label: premiumTypeLabels.freeze },
+    { value: "panel", label: premiumTypeLabels.panel },
+    { value: "hidden", label: premiumTypeLabels.hidden },
+    { value: "timing", label: premiumTypeLabels.timing },
+    { value: "contradiction", label: premiumTypeLabels.contradiction },
+    { value: "character", label: premiumTypeLabels.character }
+  ];
+
+  const proofDifficultyLabels = {
+    easy: "写真や見た目で判別しやすい",
+    normal: "状況によって判別できる",
+    hard: "音や一瞬の違和感中心で写真では残しにくい"
+  };
+
+  function p(id, name, type, description, occurrenceTiming, identificationPoint, proofDifficulty, isSoundPremium, isPhotoProofPossible, caution) {
+    return { id, name, type, description, occurrenceTiming, identificationPoint, proofDifficulty, isSoundPremium, isPhotoProofPossible, caution };
   }
 
-  function placeholderPremiums(machineId) {
+  function premium(machineId, machineName, item) {
+    return {
+      id: item.id,
+      machineId,
+      machineName,
+      name: item.name,
+      type: item.type || "other",
+      category: item.type || "other",
+      description: item.description || null,
+      occurrenceTiming: item.occurrenceTiming || null,
+      identificationPoint: item.identificationPoint || null,
+      proofDifficulty: item.proofDifficulty || "normal",
+      isSoundPremium: Boolean(item.isSoundPremium),
+      isPhotoProofPossible: Boolean(item.isPhotoProofPossible),
+      caution: item.caution || ""
+    };
+  }
+
+  function premiumList(machineId, machineName, items) {
+    return items.map((item) => premium(machineId, machineName, item));
+  }
+
+  function placeholderPremiums(machineId, machineName) {
     return [
-      premium(machineId, `${machineId}-lamp-1`, "プレミア演出A（仮）", "lamp", false, true),
-      premium(machineId, `${machineId}-effect-1`, "プレミア演出B（仮）", "effect", false, false),
-      premium(machineId, `${machineId}-sound-1`, "特殊ボーナス音（仮）", "sound", true, false)
+      premium(machineId, machineName, p(`${machineId}-lamp-1`, "プレミア演出A（仮）", "lamp", "公式情報確認後に差し替える仮プレミアです。", "未設定", "ランプの変化を確認します。", "normal", false, true, "正確な名称と条件は後から公式情報で差し替えてください。")),
+      premium(machineId, machineName, p(`${machineId}-sound-1`, "特殊ボーナス音（仮）", "sound", "公式情報確認後に差し替える仮の音系プレミアです。", "未設定", "通常と異なる音を確認します。", "hard", true, false, "音系のため、発生状況をメモに残してください。"))
     ];
   }
 
@@ -32,7 +85,7 @@ var JDL = (function () {
       grapePayout: options.grapePayout ?? null,
       betPerGame: options.betPerGame ?? 3,
       settings: settings(options.settings),
-      premiums: options.premiums || placeholderPremiums(id)
+      premiums: options.premiums || placeholderPremiums(id, name)
     };
   }
 
@@ -49,13 +102,15 @@ var JDL = (function () {
         { bigDenominator: 240.1, regDenominator: 268.6, combinedDenominator: 126.8, grapeDenominator: 5.76, payoutRate: 105.3 },
         { bigDenominator: 229.1, regDenominator: 229.1, combinedDenominator: 114.6, grapeDenominator: 5.66, payoutRate: 109.4 }
       ],
-      premiums: [
-        premium("my-juggler-v", "my-crystal", "クリスタルGOGO!", "lamp", false, true),
-        premium("my-juggler-v", "my-neon", "ネオンGOGO!", "lamp", false, true),
-        premium("my-juggler-v", "my-paw", "肉球瞬き", "lamp", false, true),
-        premium("my-juggler-v", "my-blackout", "全消灯", "effect", false, false),
-        premium("my-juggler-v", "my-special-song", "特殊ボーナス音", "sound", true, false)
-      ]
+      premiums: premiumList("my-juggler-v", "マイジャグラーV", [
+        p("my5_crystal_gogo", "クリスタルGOGO!", "lamp", "GOGO!ランプが通常とは異なるクリスタル風の光り方をするプレミア演出。", "ボーナス告知時", "通常のGOGO!ランプとは違い、透明感のある特殊な光り方になる。", "normal", false, true, "店内照明や反射で通常点灯と見間違える可能性がある。"),
+        p("my5_neon_gogo", "ネオンGOGO!", "lamp", "GOGO!ランプがネオン風の特殊な見た目で点灯するプレミア演出。", "ボーナス告知時", "通常点灯よりもネオン看板のような光り方に見える。", "normal", false, true, "写真では色味が変わる場合があるため、メモも残すとよい。"),
+        p("my5_trappy_touch", "トラっぴタッチ", "character", "トラっぴに関する特殊なタッチ演出が発生するプレミア演出。", "告知時または特定操作時", "通常演出とは異なるトラっぴ関連の反応を確認する。", "hard", false, false, "一瞬の演出になりやすいため、達成登録は自己申告とメモ中心にする。"),
+        p("my5_chance_change", "CHANCE変化", "lamp", "GOGO!ランプ内のCHANCE部分が通常とは異なる見た目に変化するプレミア演出。", "ボーナス告知時", "CHANCE文字の色や見た目が通常点灯と異なる。", "normal", false, true, "通常点灯との違いが分かりづらい場合がある。"),
+        p("my5_gizagiza_change", "ギザギザ変化", "lamp", "GOGO!ランプ周辺がギザギザした特殊な見た目に変化するプレミア演出。", "ボーナス告知時", "ランプの縁や光り方が通常よりギザギザした見た目になる。", "normal", false, true, "写真の角度によって分かりにくい場合がある。"),
+        p("my5_step_up", "ステップアップ", "lamp", "GOGO!ランプが段階的に変化するプレミア演出。", "ボーナス告知時", "一度に点灯するのではなく、段階的な変化を伴う。", "hard", false, false, "動きのある演出なので写真だけでは判別しにくい。"),
+        p("my5_nikukyu_mabataki", "肉球瞬き", "lamp", "肉球部分が瞬くように光るプレミア演出。", "ボーナス告知時", "肉球部分が一瞬点滅するような動きを確認する。", "hard", false, false, "一瞬の変化なので見逃しやすい。")
+      ])
     }),
     machineSpec("im-juggler-ex", "ネオアイムジャグラーEX", {
       bigPayout: 252,
@@ -69,12 +124,23 @@ var JDL = (function () {
         { bigDenominator: 259.0, regDenominator: 255.0, combinedDenominator: 128.5, grapeDenominator: 6.02, payoutRate: 103.3 },
         { bigDenominator: 255.0, regDenominator: 255.0, combinedDenominator: 127.5, grapeDenominator: 6.02, payoutRate: 105.5 }
       ],
-      premiums: [
-        premium("im-juggler-ex", "im-gogo-change", "GOGO!変化", "lamp", false, true),
-        premium("im-juggler-ex", "im-flying", "フライング告知", "effect", false, false),
-        premium("im-juggler-ex", "im-first-gako", "先ガコッ!", "sound", true, false),
-        premium("im-juggler-ex", "im-rainbow", "レインボー告知", "lamp", false, true)
-      ]
+      premiums: premiumList("im-juggler-ex", "ネオアイムジャグラーEX", [
+        p("neoim_chance_rainbow", "CHANCEレインボー点灯", "lamp", "GOGO!ランプ内のCHANCE部分がレインボーに点灯するプレミア演出。", "先告知または後告知時", "CHANCE文字が通常色ではなくレインボーに光る。", "easy", false, true, "レインボーの見え方は写真の写り方で変わる場合がある。"),
+        p("neoim_gogo_only", "GOGO!のみ点灯", "lamp", "CHANCE部分が消灯したまま、GOGO!部分のみが点灯するプレミア演出。", "ボーナス告知時", "通常はCHANCEとGOGO!が一体で見えるが、GOGO!だけが光っている。", "easy", false, true, "角度や反射でCHANCE部分が見えにくいだけの場合と区別する。"),
+        p("neoim_chance_only", "CHANCEのみ点灯", "lamp", "GOGO!部分ではなくCHANCE部分のみが先に点灯するプレミア演出。", "レバーON時など", "GOGO!ではなくCHANCE側だけが点灯している状態を確認する。", "normal", false, true, "点灯タイミングが短い場合がある。"),
+        p("neoim_gogo_delay", "GOGO!遅れ点灯", "timing", "CHANCE部分などが先に点灯し、少し遅れてGOGO!部分が点灯するプレミア演出。", "第3停止後などの告知時", "GOGO!の点灯が通常より一瞬遅れる。", "hard", false, false, "一瞬の違和感なので写真では判別しにくい。"),
+        p("neoim_chance_delay", "CHANCE遅れ点灯", "timing", "GOGO!部分が先に点灯し、少し遅れてCHANCE部分が点灯するプレミア演出。", "第3停止後などの告知時", "CHANCEの点灯だけが遅れて見える。", "hard", false, false, "短い違和感演出のため自己申告登録向き。"),
+        p("neoim_character_marokichi", "告知キャラプレミアム：まろ吉", "character", "GOGO!ランプ周辺にキャラクターのまろ吉が出現するプレミア演出。", "ボーナス告知時", "ランプ周辺に通常は出ないキャラクターが浮かび上がる。", "normal", false, true, "キャラの位置や光り方を確認して登録する。"),
+        p("neoim_character_oppo_chusuke", "告知キャラプレミアム：オっぽ&チュー助", "character", "GOGO!ランプ周辺にオっぽやチュー助などのキャラクターが出現するプレミア演出。", "ボーナス告知時", "ランプ周辺にキャラクターのシルエットや光り方が見える。", "normal", false, true, "通常の反射と見間違えないよう注意する。"),
+        p("neoim_delay_gako", "遅れガコッ!", "sound", "GOGO!ランプ点灯後、通常より遅れてガコッ音が鳴るプレミア演出。", "第3停止ボタンを離した後など", "点灯タイミングと告知音のタイミングがズレている。", "hard", true, false, "音系のため写真では証拠を残しにくい。メモ推奨。"),
+        p("neoim_timing_gap", "告知タイミングのズレ", "timing", "通常の告知タイミングとは異なるタイミングで点灯や音が発生するプレミア演出。", "レバーON時、第3停止後など", "普段と違うタイミングで告知が発生する。", "hard", false, false, "発生状況をメモに残すとよい。"),
+        p("neoim_blink", "瞬き", "lamp", "GOGO!ランプが瞬くように一瞬変化するプレミア演出。", "ボーナス告知時", "点灯後または点灯時にランプが一瞬まばたきする。", "hard", false, false, "一瞬のため見逃しやすい。"),
+        p("neoim_fanfare", "レバーONファンファーレ", "sound", "レバーON時に通常とは異なるファンファーレ音が発生するプレミア演出。", "レバーON時", "通常の始動音ではなくファンファーレが鳴る。", "hard", true, false, "音のみのため自己申告とメモ中心で登録する。"),
+        p("neoim_tenpai_sound_contradiction", "テンパイ音矛盾", "contradiction", "テンパイ状況とテンパイ音の発生が通常と矛盾するプレミア演出。", "ボーナス図柄テンパイ時または非テンパイ時", "7がテンパイしていないのにテンパイ音が鳴る、またはテンパイしているのに音が鳴らない。", "hard", true, false, "出目と音の両方を覚えてメモに残す。"),
+        p("neoim_strong_gako", "強ガコッ!", "sound", "通常より大きい、または強いガコッ音が発生するプレミア演出。", "告知時", "通常のガコッ音より明らかに強い音が鳴る。", "hard", true, false, "ホールの音量環境によって判断が難しい場合がある。"),
+        p("neoim_all_silent", "全無音", "sound", "通常発生する音が鳴らず、無音状態になるプレミア演出。", "ゲーム開始時や告知時", "通常なら鳴るはずの音が鳴らない。", "hard", true, false, "周囲の音で分かりにくい場合がある。"),
+        p("neoim_hidden_character", "隠れキャラ", "hidden", "通常は見えない隠れキャラが特定条件で出現するプレミア演出。", "ボーナス告知時や特定ゲーム時", "ランプ周辺や筐体の一部に隠れキャラが出現する。", "normal", false, true, "出現位置を確認し、必要ならメモを残す。")
+      ])
     }),
     machineSpec("funky-juggler-2", "ファンキージャグラー2", {
       bigPayout: 240,
@@ -88,19 +154,89 @@ var JDL = (function () {
         { bigDenominator: 240.1, regDenominator: 299.3, combinedDenominator: 133.2, grapeDenominator: 5.78, payoutRate: 104.3 },
         { bigDenominator: 219.9, regDenominator: 262.1, combinedDenominator: 119.6, grapeDenominator: 5.72, payoutRate: 109.0 }
       ],
-      premiums: [
-        premium("funky-juggler-2", "fk-dog", "肉球点滅", "lamp", false, true),
-        premium("funky-juggler-2", "fk-blackout", "全消灯", "effect", false, false),
-        premium("funky-juggler-2", "fk-neon", "ネオンGOGO!", "lamp", false, true),
-        premium("funky-juggler-2", "fk-song", "特殊ボーナス音", "sound", true, false)
-      ]
+      premiums: premiumList("funky-juggler-2", "ファンキージャグラー2", [
+        p("fj2_tenpai_lets_go", "テンパイレッツゴー", "sound", "7テンパイ時に「レッツゴー!!」の音声とともにGOGO!ランプが激しく点滅するプレミア演出。", "7図柄テンパイ時", "テンパイ時に専用音声と激しい点滅が発生する。", "hard", true, false, "音声演出なので写真では判別しにくい。"),
+        p("fj2_gako_bazooka", "ガコバズーカ", "sound", "中段チェリー出現時にカウントダウンが始まり、カウント0でガコバズーカが発生するプレミア演出。", "中段チェリー出現時", "リール下のセグなどでカウントダウンが発生する。", "normal", true, false, "演出の流れをメモに残すとよい。"),
+        p("fj2_marokichi_machinegun", "まろ吉マシンガン", "character", "GOGO!ランプ点灯後、次ゲーム以降のリプレイ成立時にまろ吉の鳴き声と激しい点滅が発生するプレミア演出。", "GOGO!点灯後のリプレイ成立時", "まろ吉の鳴き声とランプの激しい点滅を確認する。", "hard", true, false, "音と動きの演出なので自己申告登録向き。"),
+        p("fj2_sp_drift_stop", "SPドリフトストップ", "stop", "通常とは異なる派手なドリフトストップが発生するプレミア演出。", "リール停止時", "リール停止の挙動が通常より大きく特殊に見える。", "hard", false, false, "動きのある演出なので写真では残しにくい。"),
+        p("fj2_gogo_electric_blink", "GOGO!エレキ点滅", "lamp", "GOGO!ランプがエレキ風に点滅するプレミア演出。", "ボーナス告知時", "通常点灯ではなく、電気が走るような点滅をする。", "hard", false, false, "点滅演出のため静止画では判断しにくい。"),
+        p("fj2_gako_machinegun", "ガコマシンガン", "sound", "ガコッ音が連続するような特殊告知音のプレミア演出。", "告知時", "通常の単発ガコッではなく、連続的な音が発生する。", "hard", true, false, "音系のためメモを残すこと。"),
+        p("fj2_drift_kokuchi", "ドリフト告知", "stop", "ドリフトするようなリール挙動とともに告知が発生するプレミア演出。", "リール停止時または告知時", "リールの止まり方に独特の違和感がある。", "hard", false, false, "動きが中心なので自己申告向き。"),
+        p("fj2_drift_stop", "ドリフトストップ", "stop", "リールが通常とは異なるドリフト風の動きで停止するプレミア演出。", "リール停止時", "通常停止とは違う滑るような停止挙動を確認する。", "hard", false, false, "一瞬のリール挙動なので見逃しやすい。"),
+        p("fj2_7seg", "7セグ", "lamp", "リール下などの7セグ表示に特殊な演出が発生するプレミア演出。", "告知時または特定役成立時", "通常とは異なる7セグ表示を確認する。", "normal", false, true, "表示の内容をメモに残すとよい。")
+      ])
     }),
-    machineSpec("ultra-miracle-juggler", "ウルトラミラクルジャグラー"),
-    machineSpec("mister-juggler", "ミスタージャグラー"),
-    machineSpec("juggler-girls-ss", "ジャグラーガールズSS"),
-    machineSpec("gogo-juggler-3", "ゴーゴージャグラー3"),
-    machineSpec("happy-juggler-v-3", "ハッピージャグラーV III"),
-    machineSpec("im-juggler-ex-ae", "アイムジャグラーEX-AE")
+    machineSpec("ultra-miracle-juggler", "ウルトラミラクルジャグラー", {
+      premiums: premiumList("ultra-miracle-juggler", "ウルトラミラクルジャグラー", [
+        p("umj_aurora", "オーロラ", "lamp", "各停止ボタンごとに、ほうき星ランプがオーロラのように光るプレミア演出。", "各停止ボタン操作時", "ほうき星ランプが通常とは違い、オーロラのような光り方をする。", "normal", false, true, "光の変化を見逃さないよう注意する。"),
+        p("umj_broom_star_lamp", "ほうき星ランプ点灯", "lamp", "次ゲームBET時に、ほうき星ランプがレインボーに変化するプレミア演出。", "次ゲームBET時", "BET後にほうき星ランプが虹色に変化する。", "easy", false, true, "次ゲームBET時の変化なので、ボーナス告知後も注目する。"),
+        p("umj_shooting_star", "流れ星", "lamp", "ほうき星ランプから流れ星が発生し、GOGO!ランプが点灯するプレミア演出。", "ボーナス告知時", "ほうき星ランプから流れるような光の演出が発生する。", "hard", false, false, "動きのある演出なので写真だけでは分かりにくい。"),
+        p("umj_gogo_absorb", "GOGO!ランプ吸収", "lamp", "GOGO!ランプが、ほうき星ランプの光を吸収するように見えるプレミア演出。", "ボーナス告知時", "ほうき星ランプとGOGO!ランプの光が連動するように見える。", "hard", false, false, "光の動きが中心なのでメモも残す。"),
+        p("umj_reel_stop_contradiction", "リール停止矛盾", "contradiction", "押した停止ボタンとは異なるリールが停止するプレミア演出。", "停止ボタン操作時", "左停止ボタンを押したのに右リールが止まるなど、操作と停止リールが矛盾する。", "hard", false, false, "一瞬の違和感のため、発生状況をメモする。"),
+        p("umj_hidden_lamp", "隠しランプ点灯", "hidden", "GOGO!ランプ点灯の次ゲームで、リール左上の隠しランプが点灯するプレミア演出。", "GOGO!ランプ点灯の次ゲーム", "リール左上の隠しランプが点灯する。", "normal", false, true, "次ゲームの隠しランプを見逃さない。"),
+        p("umj_voice_freeze", "音声フリーズ", "freeze", "フリーズ発生時に、タイミングに応じてさまざまなボイスが発生するプレミア演出。", "フリーズ発生時", "リールが止まるようなフリーズとボイスを確認する。", "hard", true, false, "音とフリーズの組み合わせなので自己申告向き。"),
+        p("umj_bekotan_freeze", "ベコたんフリーズ", "freeze", "壮大な曲とともにリールが逆回転し、ベコたんの鳴き声が発生するプレミア演出。", "フリーズ発生時", "リール逆回転、楽曲、ベコたんの鳴き声を確認する。", "hard", true, false, "動画でないと証拠を残しにくいため、アプリでは自己申告中心にする。")
+      ])
+    }),
+    machineSpec("mister-juggler", "ミスタージャグラー", {
+      premiums: premiumList("mister-juggler", "ミスタージャグラー", [
+        p("mr_lever_on_blackout", "レバーON消灯", "panel", "レバーON時に上下のパネルが消灯するプレミア演出。", "レバーON時", "ゲーム開始時に筐体パネルが消える。", "hard", false, false, "一瞬の消灯なので写真では残しにくい。"),
+        p("mr_all_blackout", "全消灯", "panel", "第3停止ボタンを離した瞬間に、パネルが全消灯するプレミア演出。", "第3停止ボタンを離した瞬間", "筐体全体のパネルが消える。", "normal", false, true, "消灯後に写真を撮れる場合もあるが、店舗ルールに従う。"),
+        p("mr_lower_panel_blackout", "下パネル消灯", "panel", "第1〜第3停止ボタンのいずれかで下パネルが消灯するプレミア演出。", "停止ボタン操作時", "下パネルだけが消灯する。", "normal", false, true, "全消灯と区別する。"),
+        p("mr_juggler_lamp_blackout", "JUGGLERランプ消灯", "lamp", "リール停止ごとにJUGGLERランプが消灯するプレミア演出。", "リール停止時", "停止操作に合わせてJUGGLERランプが消灯する。", "hard", false, false, "動きのある演出なので写真だけでは判別しにくい。"),
+        p("mr_flash", "Mr.フラッシュ", "lamp", "第3停止ボタンを離した瞬間に、Mr.フラッシュが発生するプレミア演出。", "第3停止ボタンを離した瞬間", "Mr.に関する専用フラッシュを確認する。", "hard", false, false, "一瞬のフラッシュなので見逃しやすい。"),
+        p("mr_strange_tenpai", "違和感テンパイ", "contradiction", "7図柄テンパイ以外の出目でテンパイ音が発生するプレミア演出。", "テンパイ時または非テンパイ時", "出目とテンパイ音が矛盾している。", "hard", true, false, "出目と音をセットでメモに残す。"),
+        p("mr_payout_sound_change", "払い出し音変化", "sound", "ピエロまたはチェリーの払い出し音が通常とは異なる音に変化するプレミア演出。", "小役払い出し時", "払い出し音がいつもと違う音になる。", "hard", true, false, "音系のため自己申告とメモ中心で登録する。")
+      ])
+    }),
+    machineSpec("juggler-girls-ss", "ジャグラーガールズSS", {
+      premiums: premiumList("juggler-girls-ss", "ジャグラーガールズSS", [
+        p("jgss_saki_gako", "先告知ガコッ！", "sound", "通常より早いタイミングでガコッ音が発生するプレミア告知。", "先告知時", "レバーON時など、通常より早い段階でガコッ音が鳴る。", "hard", true, false, "音系なのでメモ登録向き。"),
+        p("jgss_ato_hensoku_gako", "後告知変則ガコッ！", "sound", "後告知時に通常とは異なるタイミングやパターンでガコッ音が発生するプレミア演出。", "後告知時", "通常の後告知とは違うタイミングでガコッ音が鳴る。", "hard", true, false, "発生タイミングをメモに残す。"),
+        p("jgss_tenpai_spotlight", "テンパイスポットライト", "lamp", "7図柄テンパイ時にスポットライト演出が発生するプレミア演出。", "7図柄テンパイ時", "テンパイ時にスポットライトのような光り方を確認する。", "normal", false, true, "光の演出なので店内照明の影響を受ける。"),
+        p("jgss_fake_gako", "フェイクガコッ!", "sound", "告知音だけが先に発生した後、遅れて強ガコッが発生するプレミア演出。", "告知時", "最初のガコッ音のあと、遅れて強いガコッ音が発生する。", "hard", true, false, "音の流れをメモに残す。"),
+        p("jgss_reel_bikkun_gako", "リールビックンガコッ!", "stop", "告知音とともに全リールが一瞬同時に停止するようなプレミア演出。", "告知時", "リールがビクッとするような挙動とガコッ音を確認する。", "hard", true, false, "リールの動きと音の複合演出なので自己申告向き。"),
+        p("jgss_cherry_gako", "チェリーガコッ!", "sound", "チェリー成立時に払い出し音が告知音に変化するプレミア演出。", "チェリー成立時", "チェリー出現時の払い出し音が通常音ではなくガコッ音になる。", "hard", true, false, "出目と音をセットで記録する。"),
+        p("jgss_replay_gako", "リプレイガコッ!", "sound", "リプレイ成立時に通常とは異なるガコッ音が発生するプレミア演出。", "リプレイ成立時", "リプレイ時にガコッ音が発生する。", "hard", true, false, "写真では残せないためメモ登録を推奨する。"),
+        p("jgss_double_gako", "ダブルガコッ!", "sound", "告知音が2回連続で発生するプレミア演出。", "告知時", "ガコッ音が1回ではなく2回連続で鳴る。", "hard", true, false, "音系のため自己申告とメモで管理する。"),
+        p("jgss_after_gako", "告知後ガコッ!", "sound", "告知発生後、さまざまなタイミングで追加のガコッ音が発生するプレミア演出。", "告知後の次ゲームや停止操作時など", "通常の告知後に追加でガコッ音が発生する。", "hard", true, false, "どのタイミングで鳴ったかをメモする。"),
+        p("jgss_strong_gako", "強ガコッ！", "sound", "通常より強いガコッ音が発生するプレミア演出。", "告知時", "通常より明らかに大きい、または強い告知音が鳴る。", "hard", true, false, "ホールの音量設定によって判断しにくい場合がある。")
+      ])
+    }),
+    machineSpec("gogo-juggler-3", "ゴーゴージャグラー3", {
+      premiums: premiumList("gogo-juggler-3", "ゴーゴージャグラー3", [
+        p("gg3_slow_stop", "スローストップ", "stop", "第1停止時にリールがゆっくり停止するプレミア演出。", "第1停止時", "通常よりもリール停止がゆっくりに見える。", "hard", false, false, "リールの動きなので写真では残しにくい。"),
+        p("gg3_yurameki", "揺らめき点灯", "lamp", "告知ランプ点灯後、光が揺らめくように見えるプレミア演出。", "告知ランプ点灯後", "ランプ内の光がふわっと揺れるように見える。", "hard", false, false, "通常点灯との違いが小さく、見逃しやすい。"),
+        p("gg3_first_stop_sound_double", "第1停止音ダブり", "sound", "第1停止時に停止音が2回発生するプレミア演出。", "第1停止時", "第1停止音が二重に聞こえる。", "hard", true, false, "音系なのでメモを残す。"),
+        p("gg3_three_sec_freeze", "3秒フリーズ", "freeze", "第3停止ボタンを離してから3秒間フリーズが発生するプレミア演出。", "第3停止ボタンを離した後", "停止後に操作を受け付けないような3秒間の間が発生する。", "hard", false, false, "時間経過の演出なので自己申告向き。"),
+        p("gg3_instant_light", "即点灯", "lamp", "GOGO!ランプがふわっと点くのではなく、一気に点灯するプレミア演出。", "ボーナス告知時", "ランプが通常より鋭く一瞬で点灯する。", "hard", false, false, "点灯の仕方の違いなので判別が難しい場合がある。"),
+        p("gg3_mowamowa_blink", "もわもわ点滅", "lamp", "告知ランプ点灯後に、ゆっくりともわもわ点滅するプレミア演出。", "告知ランプ点灯後", "ランプが一定ではなく、ゆっくり点滅する。", "hard", false, false, "静止画では判断しにくい。"),
+        p("gg3_start_sound_silent", "スタート音無音", "sound", "リール始動時に通常鳴るスタート音が鳴らないプレミア演出。", "レバーON後のリール始動時", "リールが回り始めても始動音が鳴らない。", "hard", true, false, "周囲の音で分かりにくい場合がある。"),
+        p("gg3_reel_slow_rotation", "リールスロー回転", "stop", "レバーON時にリールがゆっくり回転するプレミア演出。", "レバーON時", "通常よりリール始動がゆっくりに見える。", "hard", false, false, "動きのある演出なので自己申告向き。"),
+        p("gg3_kirameki", "きらめき点灯", "lamp", "GOGO!ランプが一瞬だけ通常より強く輝くプレミア演出。", "ボーナス告知時", "ランプが一瞬だけ強くきらめく。", "hard", false, false, "一瞬の光なので見逃しやすい。"),
+        p("gg3_hidden_tsunocchi", "隠れツノっち", "hidden", "後告知時、テンパイ時、ネジリ時など、さまざまなタイミングで隠れツノっちが出現するプレミア演出。", "後告知時、テンパイ時、ネジリ時など", "筐体やランプ周辺に隠れツノっちが出現する。", "normal", false, true, "出現タイミングが複数あるため、発生状況をメモする。")
+      ])
+    }),
+    machineSpec("happy-juggler-v-3", "ハッピージャグラーV III", {
+      premiums: premiumList("happy-juggler-v-3", "ハッピージャグラーV III", [
+        p("hjv3_all_blackout", "全消灯", "panel", "GOGO!ランプが点灯し、筐体パネルが消灯するプレミア演出。", "ボーナス告知時", "筐体全体または上下パネルが消灯する。", "normal", false, true, "全消灯SPと区別する。"),
+        p("hjv3_all_blackout_sp", "全消灯SP", "panel", "全消灯に加えてHAPPYランプが点灯する上位プレミア演出。", "ボーナス後55G以内などの特定条件時", "全消灯に加え、HAPPYランプの点灯を確認する。", "normal", false, true, "通常の全消灯とは別プレミアとして登録する。"),
+        p("hjv3_v_rainbow", "Vレインボー", "lamp", "筐体上部のVランプがレインボーに輝くプレミア演出。", "ボーナス告知時", "上部Vランプが虹色に点灯する。", "easy", false, true, "写真ではレインボーがうまく写らない場合がある。"),
+        p("hjv3_v_rainbow_sp", "VレインボーSP", "lamp", "Vレインボーの特別パターンとして発生する上位プレミア演出。", "ボーナス後55G以内などの特定条件時", "通常のVレインボーとは異なるSPパターンとして扱う。", "normal", false, true, "通常のVレインボーとは別プレミアとして管理する。"),
+        p("hjv3_v_cherry_flash", "Vチェリーフラッシュ", "lamp", "チェリー関連のタイミングでVランプ周辺が特殊にフラッシュするプレミア演出。", "チェリー成立時または告知時", "Vランプ周辺の特殊なフラッシュを確認する。", "hard", false, false, "一瞬のフラッシュなので見逃しやすい。"),
+        p("hjv3_flying_kokuchi", "フライング告知", "timing", "ウェイト中に始動音が発生するなど、通常より早いタイミングで告知が発生するプレミア演出。", "ウェイト中", "通常のゲーム開始タイミングより早く告知音や始動音が発生する。", "hard", true, false, "タイミングと音が中心なのでメモ登録向き。"),
+        p("hjv3_reel_flying_kokuchi", "リールフライング告知", "timing", "リールの動きに関係して、通常より早いタイミングで告知が発生するプレミア演出。", "リール始動前後", "リール始動や停止のタイミングに対して告知が早く発生する。", "hard", false, false, "一瞬の違和感なので自己申告中心で登録する。"),
+        p("hjv3_saki_gako", "先ガコッ！", "sound", "レバーON時にガコッ音が発生するプレミア演出。", "レバーON時", "通常より早いタイミングでガコッ音が鳴る。", "hard", true, false, "音系なので写真では判別できない。"),
+        p("hjv3_hidden_oppo_slow", "隠れオっぽスロー点灯", "hidden", "隠れオっぽがゆっくり点灯するプレミア演出。", "告知時または特定タイミング", "隠れオっぽが通常とは違うスロー点灯をする。", "normal", false, true, "点灯がゆっくりなので、出現場所を確認する。"),
+        p("hjv3_hidden_character", "隠れキャラ", "hidden", "特定条件で隠れキャラが出現するプレミア演出。", "告知時または特定ゲーム時", "筐体の一部に隠れキャラが出現する。", "normal", false, true, "出現場所やタイミングをメモに残す。")
+      ])
+    }),
+    machineSpec("im-juggler-ex-ae", "アイムジャグラーEX-AE", {
+      premiums: premiumList("im-juggler-ex-ae", "アイムジャグラーEX-AE", [
+        p("ae_hidden_juggly", "隠れジャグリー", "hidden", "レバーON時にリール左上の隠れジャグリーランプが一瞬点滅するプレミア演出。", "レバーON時", "リール左上の隠れジャグリーが一瞬点滅する。", "hard", false, false, "一瞬の点滅なので見逃しやすく、写真では残しにくい。"),
+        p("ae_payout_timing_gap", "払い出しタイミングのズレ", "contradiction", "チェリー出現時に第3ボタンをネジってもすぐに払い出しが発生せず、タイミングがズレるプレミア演出。", "チェリー出現時の第3停止時", "通常なら第3停止直後に払い出しが発生するが、ネジっても払い出しがない。", "hard", false, false, "かなり分かりづらい違和感演出なので、発生状況をメモに残す。")
+      ])
+    })
   ];
 
   const emptyDraft = {
@@ -416,6 +552,9 @@ var JDL = (function () {
 
   return {
     machines,
+    premiumTypeLabels,
+    premiumTypeOptions,
+    proofDifficultyLabels,
     emptyDraft,
     getMachine,
     intValue,

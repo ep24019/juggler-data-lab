@@ -1,12 +1,12 @@
-const CACHE_NAME = "juggler-data-lab-v3";
+const CACHE_NAME = "juggler-data-lab-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./logic.js",
-  "./app.js",
+  "./styles.css?v=4",
+  "./logic.js?v=4",
+  "./app.js?v=4",
   "./pwa.js",
-  "./pwa.js?v=3",
+  "./pwa.js?v=4",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

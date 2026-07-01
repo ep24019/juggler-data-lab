@@ -14,10 +14,17 @@
       draft: { ...JDL.emptyDraft },
       sessions: seedSessions(),
       events: seedEvents(),
-      achievements: {}
+      achievements: {},
+      premiumMachineId: JDL.emptyDraft.machineId,
+      premiumTypeFilter: "all",
+      selectedPremiumId: null
     };
     try {
-      return { ...fallback, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) };
+      const loaded = { ...fallback, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) };
+      loaded.premiumMachineId = JDL.getMachine(loaded.premiumMachineId || loaded.draft.machineId).id;
+      loaded.premiumTypeFilter = loaded.premiumTypeFilter || "all";
+      loaded.selectedPremiumId = loaded.selectedPremiumId || null;
+      return loaded;
     } catch (error) {
       return fallback;
     }
@@ -94,6 +101,14 @@
   });
 
   app.addEventListener("input", (event) => {
+    if (event.target.dataset.premiumMachine !== undefined) {
+      state.premiumMachineId = JDL.getMachine(event.target.value).id;
+      state.premiumTypeFilter = "all";
+      state.selectedPremiumId = null;
+      saveState();
+      render();
+      return;
+    }
     const field = event.target.dataset.field;
     if (!field) return;
     state.draft[field] = event.target.value;
@@ -130,6 +145,22 @@
     if (action === "next-month") shiftMonth(1);
     if (action === "save-event") saveEvent();
     if (action === "delete-event") deleteEvent(data.id);
+    if (action === "premium-filter") {
+      state.premiumTypeFilter = data.type || "all";
+      state.selectedPremiumId = null;
+      saveState();
+      render();
+    }
+    if (action === "premium-detail") {
+      state.selectedPremiumId = data.id;
+      saveState();
+      render();
+    }
+    if (action === "premium-close-detail") {
+      state.selectedPremiumId = null;
+      saveState();
+      render();
+    }
     if (action === "premium") setPremium(data.id, data.proof);
     if (action === "delete-session") deleteSession(data.id);
   });
@@ -243,10 +274,12 @@
   }
 
   function setPremium(id, proof) {
+    const premium = JDL.machines.flatMap((machine) => machine.premiums).find((item) => item.id === id);
     if (proof === "none") delete state.achievements[id];
     else {
       state.achievements[id] = {
         premiumId: id,
+        machineId: premium?.machineId || state.premiumMachineId,
         achievedAt: new Date().toISOString(),
         proofType: proof,
         memo: proof === "photo" ? "証拠あり" : "自己申告"
@@ -257,9 +290,10 @@
   }
 
   function shiftMonth(delta) {
-    const date = new Date(calendarMonth + "-01T00:00:00");
-    date.setMonth(date.getMonth() + delta);
-    calendarMonth = date.toISOString().slice(0, 7);
+    const [year, month] = calendarMonth.split("-").map(Number);
+    const date = new Date(year, month - 1 + delta, 1);
+    calendarMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    if (!selectedDate.startsWith(calendarMonth)) selectedDate = `${calendarMonth}-01`;
     render();
   }
 
@@ -604,20 +638,32 @@
   }
 
   function renderPremium() {
-    const selected = state.draft.machineId;
+    const selected = state.premiumMachineId || state.draft.machineId;
     const machine = JDL.getMachine(selected);
+    state.premiumMachineId = machine.id;
     const rate = JDL.premiumRate(machine, state.achievements);
+    const filter = state.premiumTypeFilter || "all";
+    const machinePremiums = machine.premiums.filter((premium) => premium.machineId === machine.id);
+    const filteredPremiums = filter === "all" ? machinePremiums : machinePremiums.filter((premium) => premium.type === filter);
+    const selectedPremium = machinePremiums.find((premium) => premium.id === state.selectedPremiumId);
+    const typeFilters = JDL.premiumTypeOptions
+      .filter((option) => option.value === "all" || machinePremiums.some((premium) => premium.type === option.value))
+      .map((option) => `<button class="${filter === option.value ? "active" : ""}" data-action="premium-filter" data-type="${option.value}">${escapeHtml(option.label)}</button>`)
+      .join("");
     app.innerHTML = `
       <section class="grid">
         <div class="panel">
           <div class="section-title"><h2>プレミア図鑑</h2><strong>${Math.round(rate * 100)}%</strong></div>
-          <label>機種<select data-field="machineId">${machineOptions(selected)}</select></label>
+          <label>機種<select data-premium-machine>${machineOptions(machine.id)}</select></label>
           <div class="progress"><span style="width:${rate * 100}%"></span></div>
+          <p class="muted">${escapeHtml(machine.name)} プレミア達成率：${Math.round(rate * 100)}%</p>
+          <div class="segmented premium-filter">${typeFilters}</div>
         </div>
+        ${selectedPremium ? premiumDetail(selectedPremium) : ""}
         <div class="grid three">
-          ${machine.premiums.map((premium) => premiumCard(premium)).join("")}
+          ${filteredPremiums.map((premium) => premiumCard(premium)).join("") || "<p class='muted'>この条件のプレミアはありません。</p>"}
         </div>
-        <p class="notice">店舗のルールに従い、撮影が禁止されている場合は写真を撮影しないでください。</p>
+        <p class="notice">プレミアは機種ごとのマスターデータから表示しています。新機種はMachineSpecとPremiumを追加すると図鑑にも反映されます。</p>
       </section>
     `;
   }
@@ -645,10 +691,15 @@
       { type: "プレミア", title: "初めてプレミアを登録する", current: allPremiumDone, target: 1 },
       { type: "プレミア", title: "プレミア達成率50%", current: premiumRate, target: 50, suffix: "%" }
     ];
-    const machineMissions = byMachine.flatMap((item) => [
-      { type: "機種別", title: `${item.machineName}で10,000G達成`, current: item.gameCount, target: 10000 },
-      { type: "機種別", title: `${item.machineName}で50,000G達成`, current: item.gameCount, target: 50000 }
-    ]);
+    const machineMissions = byMachine.flatMap((item) => {
+      const machine = JDL.getMachine(item.machineId);
+      const machinePremiumRate = Math.round(JDL.premiumRate(machine, state.achievements) * 100);
+      return [
+        { type: "機種別", title: `${item.machineName}で10,000G達成`, current: item.gameCount, target: 10000 },
+        { type: "機種別", title: `${item.machineName}で50,000G達成`, current: item.gameCount, target: 50000 },
+        { type: "機種別プレミア", title: `${item.machineName}のプレミア100%達成`, current: machinePremiumRate, target: 100, suffix: "%" }
+      ];
+    });
     return baseMissions.concat(machineMissions);
   }
 
@@ -683,14 +734,68 @@
     const status = achievement ? (achievement.proofType === "photo" ? "証拠あり" : "達成済み") : "未達成";
     return `
       <div class="card premium-card ${achievement ? "done" : ""}">
-        <div><b>${escapeHtml(premium.name)}</b><div class="muted">${escapeHtml(premium.category || "")} / ${status}</div></div>
+        <div>
+          <b>${escapeHtml(premium.name)}</b>
+          <div class="muted">${escapeHtml(typeLabel(premium.type))} / ${status}</div>
+          <p>${escapeHtml(premium.description || "")}</p>
+        </div>
         <div class="actions">
+          <button class="secondary" data-action="premium-detail" data-id="${premium.id}">詳細</button>
           <button class="secondary" data-action="premium" data-id="${premium.id}" data-proof="self">達成</button>
           <button class="secondary" data-action="premium" data-id="${premium.id}" data-proof="photo">証拠あり</button>
           <button class="ghost" data-action="premium" data-id="${premium.id}" data-proof="none">未達成</button>
         </div>
       </div>
     `;
+  }
+
+  function premiumDetail(premium) {
+    const achievement = state.achievements[premium.id];
+    const fields = [
+      ["対応機種", premium.machineName],
+      ["種類", typeLabel(premium.type)],
+      ["説明", premium.description],
+      ["発生タイミング", premium.occurrenceTiming],
+      ["判別ポイント", premium.identificationPoint],
+      ["写真で判別しやすいか", proofLabel(premium.proofDifficulty)],
+      ["音系プレミアかどうか", premium.isSoundPremium ? "はい" : "いいえ"],
+      ["注意点", premium.caution]
+    ];
+    return `
+      <div class="panel">
+        <div class="section-title">
+          <h3>${escapeHtml(premium.name)}</h3>
+          <button class="ghost" data-action="premium-close-detail">閉じる</button>
+        </div>
+        <div class="list">
+          ${fields.map(([label, value]) => `<div class="card"><b>${escapeHtml(label)}</b><div>${escapeHtml(value || "未設定")}</div></div>`).join("")}
+        </div>
+        <p class="notice">${escapeHtml(premiumNotice(premium))}</p>
+        <div class="actions">
+          <button class="primary" data-action="premium" data-id="${premium.id}" data-proof="self">達成登録</button>
+          <button class="secondary" data-action="premium" data-id="${premium.id}" data-proof="photo">証拠ありで登録</button>
+          ${achievement ? `<button class="ghost" data-action="premium" data-id="${premium.id}" data-proof="none">達成を取り消す</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function typeLabel(type) {
+    return JDL.premiumTypeLabels[type] || JDL.premiumTypeLabels.other;
+  }
+
+  function proofLabel(value) {
+    return JDL.proofDifficultyLabels[value] || JDL.proofDifficultyLabels.normal;
+  }
+
+  function premiumNotice(premium) {
+    if (["sound", "contradiction", "stop", "timing", "freeze"].includes(premium.type)) {
+      return "このプレミアは写真だけでは判別しにくい演出です。達成登録する場合は、発生タイミングや状況をメモに残してください。";
+    }
+    if (["lamp", "panel", "hidden"].includes(premium.type)) {
+      return "店舗のルールに従い、撮影が禁止されている場合は写真を撮影しないでください。";
+    }
+    return "発生状況をメモに残して、後から確認できるようにしてください。";
   }
 
   function renderTitles() {
@@ -730,12 +835,14 @@
             ${byMachine.map((item) => {
               const apprentice = item.gameCount >= 10000;
               const artisan = item.gameCount >= 50000;
+              const machine = JDL.getMachine(item.machineId);
+              const machinePremiumRate = Math.round(JDL.premiumRate(machine, state.achievements) * 100);
               const nameBase = shortMachineName(item.machineName);
               return `
                 <div class="card">
                   <b>${escapeHtml(item.machineName)}</b>
-                  <div class="muted">${item.gameCount.toLocaleString("ja-JP")}G / 収支 ${JDL.yen(item.profitYen)}</div>
-                  <p>${apprentice ? `${escapeHtml(nameBase)}見習い` : `${(10000 - item.gameCount).toLocaleString("ja-JP")}Gで見習い`} / ${artisan ? `${escapeHtml(nameBase)}職人` : `${Math.max(0, 50000 - item.gameCount).toLocaleString("ja-JP")}Gで職人`}</p>
+                  <div class="muted">${item.gameCount.toLocaleString("ja-JP")}G / 収支 ${JDL.yen(item.profitYen)} / プレミア ${machinePremiumRate}%</div>
+                  <p>${apprentice ? `${escapeHtml(nameBase)}見習い` : `${(10000 - item.gameCount).toLocaleString("ja-JP")}Gで見習い`} / ${artisan ? `${escapeHtml(nameBase)}職人` : `${Math.max(0, 50000 - item.gameCount).toLocaleString("ja-JP")}Gで職人`} / ${machinePremiumRate >= 100 ? `${escapeHtml(nameBase)}プレミアマスター` : `プレミア100%まであと${100 - machinePremiumRate}%`}</p>
                 </div>
               `;
             }).join("")}

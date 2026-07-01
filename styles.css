@@ -281,11 +281,17 @@ textarea {
 
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #eef2f6;
+}
+
+.premium-filter {
+  display: flex;
+  margin-top: 10px;
 }
 
 .counter-row {

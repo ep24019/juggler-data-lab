@@ -3,6 +3,7 @@ const JDL = require("./logic.js");
 
 assert.strictEqual(JDL.machines.length, 9);
 assert.ok(JDL.machines.every((machine) => machine.settings.length === 6));
+assert.ok(JDL.machines.slice(0, 8).every((machine) => machine.settings.every((setting) => Number.isFinite(setting.bigDenominator) && Number.isFinite(setting.regDenominator) && Number.isFinite(setting.grapeDenominator))));
 assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineId === machine.id)));
 assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineName === machine.name)));
 
@@ -27,14 +28,43 @@ assert.strictEqual(zero.combinedText, "未発生");
 assert.strictEqual(JDL.calcProfit({ investmentYen: 10000, returnYen: 18000 }), 8000);
 
 const machine = JDL.getMachine("my-juggler-v");
-const grape = JDL.estimateGrapeFromMedals({ gameCount: 3000, bigCount: 10, regCount: 10, diffMedals: 500 }, machine);
-assert.strictEqual(grape.ok, true);
-assert.ok(Number.isFinite(grape.estimatedDenominator));
+assert.strictEqual(JDL.estimateGrapeFromMedals, undefined);
+assert.ok(machine.settings.every((setting) => Number.isFinite(setting.standaloneRegDenominator)));
+assert.ok(machine.settings.every((setting) => Number.isFinite(setting.cherryRegDenominator)));
+assert.ok(machine.settings.every((setting) => Number.isFinite(setting.nonBonusCherryDenominator)));
+assert.ok(JDL.getMachine("mister-juggler").settings.every((setting) => setting.standaloneRegDenominator === null));
+assert.ok(JDL.getMachine("happy-juggler-v-3").settings.every((setting) => Number.isFinite(setting.nonBonusCherryDenominator)));
 
-const inference = JDL.inferSettings({ gameCount: 3500, bigCount: 14, regCount: 12, grapeCount: 578, grapeInputType: "actual" }, machine);
+const inference = JDL.inferSettings({ gameCount: 3500, bigCount: 14, regCount: 12, grapeCount: 578 }, machine);
 assert.strictEqual(inference.ok, true);
 assert.strictEqual(inference.probabilities.length, 6);
 assert.ok(Math.abs(inference.probabilities.reduce((sum, item) => sum + item.percent, 0) - 100) < 0.0001);
+
+const detailedInference = JDL.inferSettings({
+  gameCount: 6000,
+  bigCount: 24,
+  regCount: 22,
+  grapeCount: 1030,
+  standaloneRegCount: 16,
+  cherryRegCount: 6,
+  nonBonusCherryCount: 165,
+  bonusDetailTracked: true
+}, machine);
+assert.strictEqual(detailedInference.ok, true);
+assert.strictEqual(detailedInference.usedRegBreakdown, true);
+assert.ok(detailedInference.evaluations.standaloneReg);
+assert.ok(detailedInference.evaluations.cherryReg);
+assert.ok(detailedInference.evaluations.nonBonusCherry);
+
+const mismatchedBreakdown = JDL.validateInput({
+  gameCount: 1000,
+  bigCount: 3,
+  regCount: 5,
+  standaloneRegCount: 3,
+  cherryRegCount: 1,
+  bonusDetailTracked: true
+});
+assert.ok(mismatchedBreakdown.some((message) => message.includes("REG回数と一致")));
 
 const placeholderInference = JDL.inferSettings({ gameCount: 1000, bigCount: 3, regCount: 2 }, JDL.getMachine("gogo-juggler-3"));
 assert.strictEqual(placeholderInference.ok, true);

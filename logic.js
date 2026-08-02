@@ -6,6 +6,9 @@ var JDL = (function () {
       regDenominator: values?.[index]?.regDenominator ?? null,
       combinedDenominator: values?.[index]?.combinedDenominator ?? null,
       grapeDenominator: values?.[index]?.grapeDenominator ?? null,
+      standaloneRegDenominator: values?.[index]?.standaloneRegDenominator ?? null,
+      cherryRegDenominator: values?.[index]?.cherryRegDenominator ?? null,
+      nonBonusCherryDenominator: values?.[index]?.nonBonusCherryDenominator ?? null,
       payoutRate: values?.[index]?.payoutRate ?? null
     }));
   }
@@ -84,6 +87,7 @@ var JDL = (function () {
       regPayout: options.regPayout ?? null,
       grapePayout: options.grapePayout ?? null,
       betPerGame: options.betPerGame ?? 3,
+      judgmentNote: options.judgmentNote || "入力できる公表・調査スペックだけを設定推測に使用します。",
       settings: settings(options.settings),
       premiums: options.premiums || placeholderPremiums(id, name)
     };
@@ -94,13 +98,14 @@ var JDL = (function () {
       bigPayout: 240,
       regPayout: 96,
       grapePayout: 8,
+      judgmentNote: "単独REGの設定差が大きい機種です。REGの当選契機とブドウを重視して判別します。",
       settings: [
-        { bigDenominator: 273.1, regDenominator: 409.6, combinedDenominator: 163.8, grapeDenominator: 5.90, payoutRate: 97.0 },
-        { bigDenominator: 270.8, regDenominator: 385.5, combinedDenominator: 159.1, grapeDenominator: 5.85, payoutRate: 98.0 },
-        { bigDenominator: 266.4, regDenominator: 336.1, combinedDenominator: 148.6, grapeDenominator: 5.80, payoutRate: 99.9 },
-        { bigDenominator: 254.0, regDenominator: 290.0, combinedDenominator: 135.4, grapeDenominator: 5.78, payoutRate: 102.8 },
-        { bigDenominator: 240.1, regDenominator: 268.6, combinedDenominator: 126.8, grapeDenominator: 5.76, payoutRate: 105.3 },
-        { bigDenominator: 229.1, regDenominator: 229.1, combinedDenominator: 114.6, grapeDenominator: 5.66, payoutRate: 109.4 }
+        { bigDenominator: 273.1, regDenominator: 409.6, combinedDenominator: 163.8, grapeDenominator: 5.90, standaloneRegDenominator: 655.36, cherryRegDenominator: 1092.27, nonBonusCherryDenominator: 38.10, payoutRate: 97.0 },
+        { bigDenominator: 270.8, regDenominator: 385.5, combinedDenominator: 159.1, grapeDenominator: 5.85, standaloneRegDenominator: 601.25, cherryRegDenominator: 1074.36, nonBonusCherryDenominator: 38.10, payoutRate: 98.0 },
+        { bigDenominator: 266.4, regDenominator: 336.1, combinedDenominator: 148.6, grapeDenominator: 5.80, standaloneRegDenominator: 492.75, cherryRegDenominator: 1057.03, nonBonusCherryDenominator: 36.82, payoutRate: 99.9 },
+        { bigDenominator: 254.0, regDenominator: 290.0, combinedDenominator: 135.4, grapeDenominator: 5.78, standaloneRegDenominator: 407.06, cherryRegDenominator: 1008.25, nonBonusCherryDenominator: 35.62, payoutRate: 102.8 },
+        { bigDenominator: 240.1, regDenominator: 268.6, combinedDenominator: 126.8, grapeDenominator: 5.76, standaloneRegDenominator: 390.10, cherryRegDenominator: 862.32, nonBonusCherryDenominator: 35.62, payoutRate: 105.3 },
+        { bigDenominator: 229.1, regDenominator: 229.1, combinedDenominator: 114.6, grapeDenominator: 5.66, standaloneRegDenominator: 327.68, cherryRegDenominator: 762.05, nonBonusCherryDenominator: 35.62, payoutRate: 109.4 }
       ],
       premiums: premiumList("my-juggler-v", "マイジャグラーV", [
         p("my5_crystal_gogo", "クリスタルGOGO!", "lamp", "GOGO!ランプが通常とは異なるクリスタル風の光り方をするプレミア演出。", "ボーナス告知時", "通常のGOGO!ランプとは違い、透明感のある特殊な光り方になる。", "normal", false, true, "店内照明や反射で通常点灯と見間違える可能性がある。"),
@@ -116,13 +121,14 @@ var JDL = (function () {
       bigPayout: 252,
       regPayout: 96,
       grapePayout: 7,
+      judgmentNote: "REG合算を最重視します。BIGの設定差は小さく、ブドウは設定6だけが良い特徴があります。",
       settings: [
-        { bigDenominator: 273.1, regDenominator: 439.8, combinedDenominator: 168.5, grapeDenominator: 6.02, payoutRate: 97.0 },
-        { bigDenominator: 269.7, regDenominator: 399.6, combinedDenominator: 161.0, grapeDenominator: 6.02, payoutRate: 98.0 },
-        { bigDenominator: 269.7, regDenominator: 331.0, combinedDenominator: 148.6, grapeDenominator: 6.02, payoutRate: 99.5 },
-        { bigDenominator: 259.0, regDenominator: 315.1, combinedDenominator: 142.2, grapeDenominator: 6.02, payoutRate: 101.1 },
-        { bigDenominator: 259.0, regDenominator: 255.0, combinedDenominator: 128.5, grapeDenominator: 6.02, payoutRate: 103.3 },
-        { bigDenominator: 255.0, regDenominator: 255.0, combinedDenominator: 127.5, grapeDenominator: 6.02, payoutRate: 105.5 }
+        { bigDenominator: 273.1, regDenominator: 439.8, combinedDenominator: 168.5, grapeDenominator: 6.02, standaloneRegDenominator: 630.15, cherryRegDenominator: 1456.36, payoutRate: 97.0 },
+        { bigDenominator: 269.7, regDenominator: 399.6, combinedDenominator: 161.0, grapeDenominator: 6.02, standaloneRegDenominator: 574.88, cherryRegDenominator: 1310.72, payoutRate: 98.0 },
+        { bigDenominator: 269.7, regDenominator: 331.0, combinedDenominator: 148.6, grapeDenominator: 6.02, standaloneRegDenominator: 474.90, cherryRegDenominator: 1092.27, payoutRate: 99.5 },
+        { bigDenominator: 259.0, regDenominator: 315.1, combinedDenominator: 142.2, grapeDenominator: 6.02, standaloneRegDenominator: 448.88, cherryRegDenominator: 1057.03, payoutRate: 101.1 },
+        { bigDenominator: 259.0, regDenominator: 255.0, combinedDenominator: 128.5, grapeDenominator: 6.02, standaloneRegDenominator: 364.09, cherryRegDenominator: 851.12, payoutRate: 103.3 },
+        { bigDenominator: 255.0, regDenominator: 255.0, combinedDenominator: 127.5, grapeDenominator: 5.78, standaloneRegDenominator: 364.09, cherryRegDenominator: 851.12, payoutRate: 105.5 }
       ],
       premiums: premiumList("im-juggler-ex", "ネオアイムジャグラーEX", [
         p("neoim_chance_rainbow", "CHANCEレインボー点灯", "lamp", "GOGO!ランプ内のCHANCE部分がレインボーに点灯するプレミア演出。", "先告知または後告知時", "CHANCE文字が通常色ではなくレインボーに光る。", "easy", false, true, "レインボーの見え方は写真の写り方で変わる場合がある。"),
@@ -146,13 +152,14 @@ var JDL = (function () {
       bigPayout: 240,
       regPayout: 96,
       grapePayout: 8,
+      judgmentNote: "単独REGの設定差が大きい機種です。単独REGとブドウを中心に、BIGも補助材料として使います。",
       settings: [
-        { bigDenominator: 266.4, regDenominator: 439.8, combinedDenominator: 165.9, grapeDenominator: 5.94, payoutRate: 97.0 },
-        { bigDenominator: 259.0, regDenominator: 407.1, combinedDenominator: 158.3, grapeDenominator: 5.92, payoutRate: 98.5 },
-        { bigDenominator: 256.0, regDenominator: 366.1, combinedDenominator: 150.7, grapeDenominator: 5.88, payoutRate: 99.8 },
-        { bigDenominator: 249.2, regDenominator: 322.8, combinedDenominator: 140.6, grapeDenominator: 5.82, payoutRate: 102.0 },
-        { bigDenominator: 240.1, regDenominator: 299.3, combinedDenominator: 133.2, grapeDenominator: 5.78, payoutRate: 104.3 },
-        { bigDenominator: 219.9, regDenominator: 262.1, combinedDenominator: 119.6, grapeDenominator: 5.72, payoutRate: 109.0 }
+        { bigDenominator: 266.4, regDenominator: 439.8, combinedDenominator: 165.9, grapeDenominator: 5.94, standaloneRegDenominator: 636.27, cherryRegDenominator: 1424.70, payoutRate: 97.0 },
+        { bigDenominator: 259.0, regDenominator: 407.1, combinedDenominator: 158.3, grapeDenominator: 5.92, standaloneRegDenominator: 574.88, cherryRegDenominator: 1394.38, payoutRate: 98.5 },
+        { bigDenominator: 256.0, regDenominator: 366.1, combinedDenominator: 150.7, grapeDenominator: 5.88, standaloneRegDenominator: 512.00, cherryRegDenominator: 1285.02, payoutRate: 99.8 },
+        { bigDenominator: 249.2, regDenominator: 322.8, combinedDenominator: 140.6, grapeDenominator: 5.83, standaloneRegDenominator: 448.88, cherryRegDenominator: 1149.75, payoutRate: 102.0 },
+        { bigDenominator: 231.6, regDenominator: 299.3, combinedDenominator: 133.2, grapeDenominator: 5.76, standaloneRegDenominator: 409.60, cherryRegDenominator: 1110.78, payoutRate: 104.3 },
+        { bigDenominator: 219.9, regDenominator: 262.1, combinedDenominator: 119.6, grapeDenominator: 5.67, standaloneRegDenominator: 356.17, cherryRegDenominator: 992.97, payoutRate: 109.0 }
       ],
       premiums: premiumList("funky-juggler-2", "ファンキージャグラー2", [
         p("fj2_tenpai_lets_go", "テンパイレッツゴー", "sound", "7テンパイ時に「レッツゴー!!」の音声とともにGOGO!ランプが激しく点滅するプレミア演出。", "7図柄テンパイ時", "テンパイ時に専用音声と激しい点滅が発生する。", "hard", true, false, "音声演出なので写真では判別しにくい。"),
@@ -167,6 +174,15 @@ var JDL = (function () {
       ])
     }),
     machineSpec("ultra-miracle-juggler", "ウルトラミラクルジャグラー", {
+      judgmentNote: "REGとBIGの両方に設定差があります。単独・チェリー重複REGの調査値は未設定のためREG合算で判別します。",
+      settings: [
+        { bigDenominator: 267.5, regDenominator: 425.6, combinedDenominator: 164.3, grapeDenominator: 5.93 },
+        { bigDenominator: 260.1, regDenominator: 402.1, combinedDenominator: 158.3, grapeDenominator: 5.93 },
+        { bigDenominator: 252.1, regDenominator: 350.5, combinedDenominator: 147.9, grapeDenominator: 5.93 },
+        { bigDenominator: 239.2, regDenominator: 322.8, combinedDenominator: 138.6, grapeDenominator: 5.93 },
+        { bigDenominator: 226.0, regDenominator: 297.9, combinedDenominator: 130.8, grapeDenominator: 5.93 },
+        { bigDenominator: 216.3, regDenominator: 277.7, combinedDenominator: 121.6, grapeDenominator: 5.81 }
+      ],
       premiums: premiumList("ultra-miracle-juggler", "ウルトラミラクルジャグラー", [
         p("umj_aurora", "オーロラ", "lamp", "各停止ボタンごとに、ほうき星ランプがオーロラのように光るプレミア演出。", "各停止ボタン操作時", "ほうき星ランプが通常とは違い、オーロラのような光り方をする。", "normal", false, true, "光の変化を見逃さないよう注意する。"),
         p("umj_broom_star_lamp", "ほうき星ランプ点灯", "lamp", "次ゲームBET時に、ほうき星ランプがレインボーに変化するプレミア演出。", "次ゲームBET時", "BET後にほうき星ランプが虹色に変化する。", "easy", false, true, "次ゲームBET時の変化なので、ボーナス告知後も注目する。"),
@@ -179,6 +195,15 @@ var JDL = (function () {
       ])
     }),
     machineSpec("mister-juggler", "ミスタージャグラー", {
+      judgmentNote: "REGとブドウを中心に判別します。単独・チェリー重複REGの調査値は不明のため計算から除外します。",
+      settings: [
+        { bigDenominator: 268.6, regDenominator: 374.5, combinedDenominator: 156.4, grapeDenominator: 6.29 },
+        { bigDenominator: 267.5, regDenominator: 354.2, combinedDenominator: 152.4, grapeDenominator: 6.22 },
+        { bigDenominator: 264.3, regDenominator: 331.0, combinedDenominator: 145.6, grapeDenominator: 6.15 },
+        { bigDenominator: 257.0, regDenominator: 291.3, combinedDenominator: 134.3, grapeDenominator: 6.09 },
+        { bigDenominator: 246.4, regDenominator: 257.0, combinedDenominator: 124.4, grapeDenominator: 6.02 },
+        { bigDenominator: 237.4, regDenominator: 237.4, combinedDenominator: 118.7, grapeDenominator: 5.96 }
+      ],
       premiums: premiumList("mister-juggler", "ミスタージャグラー", [
         p("mr_lever_on_blackout", "レバーON消灯", "panel", "レバーON時に上下のパネルが消灯するプレミア演出。", "レバーON時", "ゲーム開始時に筐体パネルが消える。", "hard", false, false, "一瞬の消灯なので写真では残しにくい。"),
         p("mr_all_blackout", "全消灯", "panel", "第3停止ボタンを離した瞬間に、パネルが全消灯するプレミア演出。", "第3停止ボタンを離した瞬間", "筐体全体のパネルが消える。", "normal", false, true, "消灯後に写真を撮れる場合もあるが、店舗ルールに従う。"),
@@ -190,6 +215,15 @@ var JDL = (function () {
       ])
     }),
     machineSpec("juggler-girls-ss", "ジャグラーガールズSS", {
+      judgmentNote: "REG合算とBIG、ブドウを使用します。単独・チェリー重複REGの調査値は不明のため計算から除外します。",
+      settings: [
+        { bigDenominator: 273.1, regDenominator: 381.0, combinedDenominator: 159.1, grapeDenominator: 5.98 },
+        { bigDenominator: 270.8, regDenominator: 350.5, combinedDenominator: 152.8, grapeDenominator: 5.98 },
+        { bigDenominator: 264.3, regDenominator: 316.6, combinedDenominator: 142.8, grapeDenominator: 5.98 },
+        { bigDenominator: 254.0, regDenominator: 281.3, combinedDenominator: 132.4, grapeDenominator: 5.98 },
+        { bigDenominator: 240.1, regDenominator: 270.8, combinedDenominator: 128.3, grapeDenominator: 5.98 },
+        { bigDenominator: 226.0, regDenominator: 252.1, combinedDenominator: 119.2, grapeDenominator: 5.83 }
+      ],
       premiums: premiumList("juggler-girls-ss", "ジャグラーガールズSS", [
         p("jgss_saki_gako", "先告知ガコッ！", "sound", "通常より早いタイミングでガコッ音が発生するプレミア告知。", "先告知時", "レバーON時など、通常より早い段階でガコッ音が鳴る。", "hard", true, false, "音系なのでメモ登録向き。"),
         p("jgss_ato_hensoku_gako", "後告知変則ガコッ！", "sound", "後告知時に通常とは異なるタイミングやパターンでガコッ音が発生するプレミア演出。", "後告知時", "通常の後告知とは違うタイミングでガコッ音が鳴る。", "hard", true, false, "発生タイミングをメモに残す。"),
@@ -204,6 +238,15 @@ var JDL = (function () {
       ])
     }),
     machineSpec("gogo-juggler-3", "ゴーゴージャグラー3", {
+      judgmentNote: "BIGの設定差が小さい機種です。REGとブドウを中心に、当選契機は補助材料として判別します。",
+      settings: [
+        { bigDenominator: 259.0, regDenominator: 354.2, combinedDenominator: 149.6, grapeDenominator: 6.25, standaloneRegDenominator: 472.3, cherryRegDenominator: 1416.5 },
+        { bigDenominator: 258.0, regDenominator: 332.7, combinedDenominator: 145.3, grapeDenominator: 6.20, standaloneRegDenominator: 447.4, cherryRegDenominator: 1297.7 },
+        { bigDenominator: 257.0, regDenominator: 306.2, combinedDenominator: 139.7, grapeDenominator: 6.15, standaloneRegDenominator: 417.8, cherryRegDenominator: 1146.3 },
+        { bigDenominator: 251.1, regDenominator: 268.6, combinedDenominator: 130.5, grapeDenominator: 6.07, standaloneRegDenominator: 362.9, cherryRegDenominator: 1033.7 },
+        { bigDenominator: 247.3, regDenominator: 247.3, combinedDenominator: 123.7, grapeDenominator: 6.00, standaloneRegDenominator: 331.0, cherryRegDenominator: 1110.6 },
+        { bigDenominator: 234.9, regDenominator: 234.9, combinedDenominator: 117.4, grapeDenominator: 5.92, standaloneRegDenominator: 317.2, cherryRegDenominator: 905.3 }
+      ],
       premiums: premiumList("gogo-juggler-3", "ゴーゴージャグラー3", [
         p("gg3_slow_stop", "スローストップ", "stop", "第1停止時にリールがゆっくり停止するプレミア演出。", "第1停止時", "通常よりもリール停止がゆっくりに見える。", "hard", false, false, "リールの動きなので写真では残しにくい。"),
         p("gg3_yurameki", "揺らめき点灯", "lamp", "告知ランプ点灯後、光が揺らめくように見えるプレミア演出。", "告知ランプ点灯後", "ランプ内の光がふわっと揺れるように見える。", "hard", false, false, "通常点灯との違いが小さく、見逃しやすい。"),
@@ -218,6 +261,15 @@ var JDL = (function () {
       ])
     }),
     machineSpec("happy-juggler-v-3", "ハッピージャグラーV III", {
+      judgmentNote: "チェリー重複REGの設定差が大きい機種です。ブドウは設定1〜3と4〜6の段階差も重視します。",
+      settings: [
+        { bigDenominator: 273.1, regDenominator: 397.2, combinedDenominator: 161.8, grapeDenominator: 6.05, standaloneRegDenominator: 636.27, cherryRegDenominator: 1057.03, nonBonusCherryDenominator: 62.24 },
+        { bigDenominator: 270.8, regDenominator: 362.1, combinedDenominator: 154.9, grapeDenominator: 6.01, standaloneRegDenominator: 569.88, cherryRegDenominator: 992.97, nonBonusCherryDenominator: 62.47 },
+        { bigDenominator: 263.2, regDenominator: 332.7, combinedDenominator: 146.9, grapeDenominator: 5.98, standaloneRegDenominator: 532.81, cherryRegDenominator: 885.62, nonBonusCherryDenominator: 62.95 },
+        { bigDenominator: 254.0, regDenominator: 300.6, combinedDenominator: 137.7, grapeDenominator: 5.84, standaloneRegDenominator: 478.36, cherryRegDenominator: 809.09, nonBonusCherryDenominator: 64.00 },
+        { bigDenominator: 239.2, regDenominator: 273.1, combinedDenominator: 127.5, grapeDenominator: 5.81, standaloneRegDenominator: 436.91, cherryRegDenominator: 728.18, nonBonusCherryDenominator: 64.57 },
+        { bigDenominator: 226.0, regDenominator: 256.0, combinedDenominator: 120.0, grapeDenominator: 5.79, standaloneRegDenominator: 425.56, cherryRegDenominator: 642.51, nonBonusCherryDenominator: 65.34 }
+      ],
       premiums: premiumList("happy-juggler-v-3", "ハッピージャグラーV III", [
         p("hjv3_all_blackout", "全消灯", "panel", "GOGO!ランプが点灯し、筐体パネルが消灯するプレミア演出。", "ボーナス告知時", "筐体全体または上下パネルが消灯する。", "normal", false, true, "全消灯SPと区別する。"),
         p("hjv3_all_blackout_sp", "全消灯SP", "panel", "全消灯に加えてHAPPYランプが点灯する上位プレミア演出。", "ボーナス後55G以内などの特定条件時", "全消灯に加え、HAPPYランプの点灯を確認する。", "normal", false, true, "通常の全消灯とは別プレミアとして登録する。"),
@@ -232,6 +284,7 @@ var JDL = (function () {
       ])
     }),
     machineSpec("im-juggler-ex-ae", "アイムジャグラーEX-AE", {
+      judgmentNote: "この機種の設定判別スペックは未登録です。正確なデータを追加するまでは確率表示だけを利用してください。",
       premiums: premiumList("im-juggler-ex-ae", "アイムジャグラーEX-AE", [
         p("ae_hidden_juggly", "隠れジャグリー", "hidden", "レバーON時にリール左上の隠れジャグリーランプが一瞬点滅するプレミア演出。", "レバーON時", "リール左上の隠れジャグリーが一瞬点滅する。", "hard", false, false, "一瞬の点滅なので見逃しやすく、写真では残しにくい。"),
         p("ae_payout_timing_gap", "払い出しタイミングのズレ", "contradiction", "チェリー出現時に第3ボタンをネジってもすぐに払い出しが発生せず、タイミングがズレるプレミア演出。", "チェリー出現時の第3停止時", "通常なら第3停止直後に払い出しが発生するが、ネジっても払い出しがない。", "hard", false, false, "かなり分かりづらい違和感演出なので、発生状況をメモに残す。")
@@ -249,12 +302,14 @@ var JDL = (function () {
     bigCount: 0,
     regCount: 0,
     grapeCount: "",
-    cherryRegCount: 0,
+    standaloneRegCount: "",
+    cherryRegCount: "",
+    nonBonusCherryCount: "",
+    bonusDetailTracked: false,
     diffMedals: "",
     investmentYen: "",
     returnYen: "",
-    memo: "",
-    grapeInputType: "none"
+    memo: ""
   };
 
   function todayString() {
@@ -310,10 +365,31 @@ var JDL = (function () {
     const bigCount = intValue(input.bigCount);
     const regCount = intValue(input.regCount);
     const grape = numberValue(input.grapeCount);
+    const standaloneReg = numberValue(input.standaloneRegCount);
+    const cherryReg = numberValue(input.cherryRegCount);
+    const nonBonusCherry = numberValue(input.nonBonusCherryCount);
     if (gameCount < 0) errors.push("総ゲーム数は0以上で入力してください。");
     if (bigCount < 0 || regCount < 0) errors.push("BIG/REG回数は0以上で入力してください。");
     if (grape !== null && grape < 0) errors.push("ブドウ回数は0以上で入力してください。");
+    if ([standaloneReg, cherryReg, nonBonusCherry].some((value) => value !== null && value < 0)) {
+      errors.push("単独REG・チェリー重複REG・単独チェリーは0以上で入力してください。");
+    }
+    if ([standaloneReg, cherryReg, nonBonusCherry].some((value) => value !== null && !Number.isInteger(value))) {
+      errors.push("単独REG・チェリー重複REG・単独チェリーは整数で入力してください。");
+    }
     if (bigCount + regCount > gameCount) errors.push("BIG回数 + REG回数 が総ゲーム数を超えています。");
+    if (input.bonusDetailTracked && standaloneReg !== null && standaloneReg > regCount) {
+      errors.push("単独REG回数がREG合計を超えています。");
+    }
+    if (input.bonusDetailTracked && cherryReg !== null && cherryReg > regCount) {
+      errors.push("チェリー重複REG回数がREG合計を超えています。");
+    }
+    if (input.bonusDetailTracked && standaloneReg !== null && cherryReg !== null && standaloneReg + cherryReg !== regCount) {
+      errors.push("単独REGとチェリー重複REGの合計をREG回数と一致させてください。");
+    }
+    if (nonBonusCherry !== null && nonBonusCherry > gameCount) {
+      errors.push("単独チェリー回数が総ゲーム数を超えています。");
+    }
     ["investmentYen", "returnYen"].forEach((key) => {
       const value = numberValue(input[key]);
       if (value !== null && value < 0) errors.push("投資額・回収額は0以上で入力してください。");
@@ -326,37 +402,6 @@ var JDL = (function () {
     const returned = numberValue(input.returnYen);
     if (investment === null || returned === null) return null;
     return Math.round(returned - investment);
-  }
-
-  function estimateGrapeFromMedals(input, machine) {
-    const gameCount = intValue(input.gameCount);
-    const bigCount = intValue(input.bigCount);
-    const regCount = intValue(input.regCount);
-    const diffMedals = numberValue(input.diffMedals);
-    if (!gameCount || diffMedals === null) {
-      return { ok: false, message: "総ゲーム数と差枚数を入力してください。" };
-    }
-    if (!machine.bigPayout || !machine.regPayout || !machine.grapePayout) {
-      return { ok: false, message: "機種スペックの払い出し枚数が未設定です。" };
-    }
-    const totalIn = gameCount * machine.betPerGame;
-    const bonusPayout = bigCount * machine.bigPayout + regCount * machine.regPayout;
-    const estimatedSmallPayout = diffMedals + totalIn - bonusPayout;
-    const estimatedGrapeCount = estimatedSmallPayout / machine.grapePayout;
-    const estimatedDenominator = gameCount / estimatedGrapeCount;
-    if (estimatedSmallPayout <= 0 || estimatedGrapeCount <= 0 || !Number.isFinite(estimatedDenominator)) {
-      return { ok: false, message: "入力値からブドウ確率を推定できません。差枚数やボーナス回数を確認してください。" };
-    }
-    if (estimatedDenominator < 4 || estimatedDenominator > 10) {
-      return {
-        ok: true,
-        warning: "推定ブドウ確率が不自然な範囲です。参考値として慎重に扱ってください。",
-        estimatedSmallPayout,
-        estimatedGrapeCount,
-        estimatedDenominator
-      };
-    }
-    return { ok: true, estimatedSmallPayout, estimatedGrapeCount, estimatedDenominator };
   }
 
   function logGamma(z) {
@@ -395,13 +440,40 @@ var JDL = (function () {
     return "設定" + best.settingNo + "寄り";
   }
 
+  function hasCompleteSettingData(machine, key) {
+    return machine.settings.every((setting) => Number.isFinite(setting[key]) && setting[key] > 0);
+  }
+
   function inferSettings(input, machine) {
     const gameCount = intValue(input.gameCount);
     const bigCount = intValue(input.bigCount);
     const regCount = intValue(input.regCount);
     const grapeCount = numberValue(input.grapeCount);
+    const standaloneRegInput = numberValue(input.standaloneRegCount);
+    const cherryRegInput = numberValue(input.cherryRegCount);
+    const nonBonusCherryCount = numberValue(input.nonBonusCherryCount);
     if (!gameCount) return { ok: false, message: "総ゲーム数が0の場合は設定推測できません。" };
-    const grapeWeight = input.grapeInputType === "estimated" ? 0.3 : 1.0;
+    const hasAnySpec = machine.settings.some((setting) => [
+      setting.bigDenominator,
+      setting.regDenominator,
+      setting.grapeDenominator,
+      setting.standaloneRegDenominator,
+      setting.cherryRegDenominator,
+      setting.nonBonusCherryDenominator
+    ].some((value) => Number.isFinite(value) && value > 0));
+    if (!hasAnySpec) return { ok: false, message: `${machine.name}の設定判別スペックは未登録です。` };
+
+    const hasRegBreakdown = hasCompleteSettingData(machine, "standaloneRegDenominator")
+      && hasCompleteSettingData(machine, "cherryRegDenominator");
+    const useRegBreakdown = Boolean(input.bonusDetailTracked)
+      && hasRegBreakdown
+      && (standaloneRegInput !== null || cherryRegInput !== null);
+    const standaloneRegCount = useRegBreakdown
+      ? (standaloneRegInput ?? Math.max(0, regCount - cherryRegInput))
+      : null;
+    const cherryRegCount = useRegBreakdown
+      ? (cherryRegInput ?? Math.max(0, regCount - standaloneRegInput))
+      : null;
     const logs = machine.settings.map((setting) => {
       let logLikelihood = 0;
       let used = 0;
@@ -409,16 +481,24 @@ var JDL = (function () {
         logLikelihood += logPoisson(bigCount, gameCount / setting.bigDenominator);
         used += 1;
       }
-      if (setting.regDenominator) {
+      if (useRegBreakdown) {
+        logLikelihood += logPoisson(standaloneRegCount, gameCount / setting.standaloneRegDenominator);
+        logLikelihood += logPoisson(cherryRegCount, gameCount / setting.cherryRegDenominator);
+        used += 2;
+      } else if (setting.regDenominator) {
         logLikelihood += logPoisson(regCount, gameCount / setting.regDenominator);
         used += 1;
       }
-      if (setting.combinedDenominator) {
+      if (!setting.bigDenominator && !setting.regDenominator && setting.combinedDenominator) {
         logLikelihood += logPoisson(bigCount + regCount, gameCount / setting.combinedDenominator) * 0.45;
         used += 1;
       }
-      if (grapeCount && setting.grapeDenominator) {
-        logLikelihood += logBinomial(Math.round(grapeCount), gameCount, 1 / setting.grapeDenominator) * grapeWeight;
+      if (grapeCount !== null && setting.grapeDenominator) {
+        logLikelihood += logBinomial(Math.round(grapeCount), gameCount, 1 / setting.grapeDenominator);
+        used += 1;
+      }
+      if (nonBonusCherryCount !== null && setting.nonBonusCherryDenominator) {
+        logLikelihood += logBinomial(Math.round(nonBonusCherryCount), gameCount, 1 / setting.nonBonusCherryDenominator);
         used += 1;
       }
       return { settingNo: setting.settingNo, logLikelihood: used ? logLikelihood : 0 };
@@ -445,9 +525,15 @@ var JDL = (function () {
         big: nearestSetting(rates.big, machine, "bigDenominator"),
         reg: nearestSetting(rates.reg, machine, "regDenominator"),
         combined: nearestSetting(rates.combined, machine, "combinedDenominator"),
-        grape: nearestSetting(rates.grape, machine, "grapeDenominator")
+        grape: nearestSetting(rates.grape, machine, "grapeDenominator"),
+        standaloneReg: useRegBreakdown ? nearestSetting(denominator(gameCount, standaloneRegCount), machine, "standaloneRegDenominator") : null,
+        cherryReg: useRegBreakdown ? nearestSetting(denominator(gameCount, cherryRegCount), machine, "cherryRegDenominator") : null,
+        nonBonusCherry: nonBonusCherryCount !== null && hasCompleteSettingData(machine, "nonBonusCherryDenominator")
+          ? nearestSetting(denominator(gameCount, nonBonusCherryCount), machine, "nonBonusCherryDenominator")
+          : null
       },
-      comment: makeComment(gameCount, rates, top.settingNo)
+      usedRegBreakdown: useRegBreakdown,
+      comment: makeComment(gameCount, rates, top.settingNo, machine, useRegBreakdown, nonBonusCherryCount !== null)
     };
   }
 
@@ -462,8 +548,13 @@ var JDL = (function () {
     return { value: base, text: "★★★★★".slice(0, base) + "☆☆☆☆☆".slice(0, 5 - base) };
   }
 
-  function makeComment(gameCount, rates, topSetting) {
+  function makeComment(gameCount, rates, topSetting, machine, usedRegBreakdown, hasNonBonusCherry) {
     const comments = ["設定" + topSetting + "が最有力の参考値です。"];
+    comments.push(machine.judgmentNote);
+    if (usedRegBreakdown) comments.push("単独REGとチェリー重複REGを分けて計算しました。");
+    if (hasNonBonusCherry && !hasCompleteSettingData(machine, "nonBonusCherryDenominator")) {
+      comments.push("単独チェリーは、この機種の設定別確率が未登録のため計算から除外しました。");
+    }
     if (rates.reg && rates.big && rates.reg < rates.big) comments.push("REG確率が相対的に強く、高設定寄りの材料です。");
     if (!rates.grape) comments.push("ブドウが未入力のため、推測材料はボーナス中心です。");
     if (gameCount < 3000) comments.push("ゲーム数が少ないため、断定せず追加データを見てください。");
@@ -563,7 +654,6 @@ var JDL = (function () {
     calcRates,
     validateInput,
     calcProfit,
-    estimateGrapeFromMedals,
     inferSettings,
     aggregateSessions,
     aggregateByMachine,

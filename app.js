@@ -21,6 +21,14 @@
     };
     try {
       const loaded = { ...fallback, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) };
+      const previousDraft = loaded.draft || {};
+      loaded.draft = { ...JDL.emptyDraft, ...previousDraft };
+      if (previousDraft.bonusDetailTracked === undefined) {
+        loaded.draft.standaloneRegCount = "";
+        loaded.draft.cherryRegCount = "";
+        loaded.draft.nonBonusCherryCount = "";
+        loaded.draft.bonusDetailTracked = false;
+      }
       loaded.premiumMachineId = JDL.getMachine(loaded.premiumMachineId || loaded.draft.machineId).id;
       loaded.premiumTypeFilter = loaded.premiumTypeFilter || "all";
       loaded.selectedPremiumId = loaded.selectedPremiumId || null;
@@ -37,8 +45,8 @@
   function seedSessions() {
     const machine = JDL.getMachine("my-juggler-v");
     return [
-      makeSession({ date: "2026-07-01", storeName: "サンプル店", machineId: machine.id, machineName: machine.name, machineNumber: "123", gameCount: 3500, bigCount: 14, regCount: 12, grapeCount: 578, grapeInputType: "actual", diffMedals: 800, investmentYen: 10000, returnYen: 18000, memo: "REGが強め。プレミア1回確認。" }),
-      makeSession({ date: "2026-07-02", storeName: "駅前ホール", machineId: "im-juggler-ex", machineName: "ネオアイムジャグラーEX", machineNumber: "88", gameCount: 1800, bigCount: 5, regCount: 4, grapeInputType: "none", diffMedals: -350, investmentYen: 15000, returnYen: 10000, memo: "短時間の確認。" })
+      makeSession({ date: "2026-07-01", storeName: "サンプル店", machineId: machine.id, machineName: machine.name, machineNumber: "123", gameCount: 3500, bigCount: 14, regCount: 12, grapeCount: 578, diffMedals: 800, investmentYen: 10000, returnYen: 18000, memo: "REGが強め。プレミア1回確認。" }),
+      makeSession({ date: "2026-07-02", storeName: "駅前ホール", machineId: "im-juggler-ex", machineName: "ネオアイムジャグラーEX", machineNumber: "88", gameCount: 1800, bigCount: 5, regCount: 4, diffMedals: -350, investmentYen: 15000, returnYen: 10000, memo: "短時間の確認。" })
     ];
   }
 
@@ -73,8 +81,10 @@
       bigCount: JDL.intValue(values.bigCount),
       regCount: JDL.intValue(values.regCount),
       grapeCount: values.grapeCount === "" || values.grapeCount == null ? null : Number(values.grapeCount),
-      grapeInputType: values.grapeInputType || "none",
-      estimatedGrapeDenominator: values.estimatedGrapeDenominator || null,
+      standaloneRegCount: values.standaloneRegCount === "" || values.standaloneRegCount == null ? null : Number(values.standaloneRegCount),
+      cherryRegCount: values.cherryRegCount === "" || values.cherryRegCount == null ? null : Number(values.cherryRegCount),
+      nonBonusCherryCount: values.nonBonusCherryCount === "" || values.nonBonusCherryCount == null ? null : Number(values.nonBonusCherryCount),
+      bonusDetailTracked: Boolean(values.bonusDetailTracked),
       diffMedals: values.diffMedals === "" || values.diffMedals == null ? null : Number(values.diffMedals),
       investmentYen: values.investmentYen === "" || values.investmentYen == null ? null : Number(values.investmentYen),
       returnYen: values.returnYen === "" || values.returnYen == null ? null : Number(values.returnYen),
@@ -112,6 +122,7 @@
     const field = event.target.dataset.field;
     if (!field) return;
     state.draft[field] = event.target.value;
+    if (["standaloneRegCount", "cherryRegCount"].includes(field)) state.draft.bonusDetailTracked = true;
     if (field === "investmentYen" || field === "returnYen") {
       const profit = JDL.calcProfit(state.draft);
       const profitBox = document.querySelector("[data-profit-preview]");
@@ -134,7 +145,6 @@
     if (action === "counter") counter(data.field, Number(data.delta));
     if (action === "undo") undoCounter();
     if (action === "reset") resetDraft();
-    if (action === "estimate-grape") estimateGrape();
     if (action === "infer") showInference();
     if (action === "save-session") saveSession();
     if (action === "select-day") {
@@ -176,6 +186,7 @@
     state.draft.undoStack = state.draft.undoStack || [];
     state.draft.undoStack.push({ field, previous });
     state.draft[field] = Math.max(0, previous + delta);
+    if (["standaloneRegCount", "cherryRegCount"].includes(field)) state.draft.bonusDetailTracked = true;
     saveState();
     render();
   }
@@ -194,21 +205,6 @@
     state.draft = { ...JDL.emptyDraft, machineId, date: JDL.todayString() };
     lastResult = null;
     saveState();
-    render();
-  }
-
-  function estimateGrape() {
-    const machine = JDL.getMachine(state.draft.machineId);
-    const result = JDL.estimateGrapeFromMedals(state.draft, machine);
-    if (!result.ok) {
-      lastResult = { error: result.message };
-    } else {
-      state.draft.grapeCount = Math.round(result.estimatedGrapeCount);
-      state.draft.estimatedGrapeDenominator = result.estimatedDenominator;
-      state.draft.grapeInputType = "estimated";
-      lastResult = { grapeEstimate: result };
-      saveState();
-    }
     render();
   }
 
@@ -365,10 +361,10 @@
             <label>機種<select data-field="machineId">${machineOptions(draft.machineId)}</select></label>
             <label>日付<input type="date" data-field="date" value="${escapeHtml(draft.date)}"></label>
           </div>
+          <p class="notice">${escapeHtml(machine.judgmentNote)}</p>
         </div>
         ${draft.mode === "direct" ? directForm(draft) : counterForm(draft)}
         ${rateStrip(rates)}
-        ${reverseGrapePanel(draft, machine)}
         ${resultPanel(lastResult)}
         <div class="panel">
           <div class="actions">
@@ -389,7 +385,10 @@
           ${numberField("総ゲーム数", "gameCount", draft.gameCount)}
           ${numberField("BIG回数", "bigCount", draft.bigCount)}
           ${numberField("REG回数", "regCount", draft.regCount)}
+          ${numberField("単独REG回数", "standaloneRegCount", draft.standaloneRegCount)}
+          ${numberField("チェリー重複REG回数", "cherryRegCount", draft.cherryRegCount)}
           ${numberField("ブドウ回数", "grapeCount", draft.grapeCount)}
+          ${numberField("単独チェリー回数（ボーナス非重複）", "nonBonusCherryCount", draft.nonBonusCherryCount)}
           ${numberField("差枚数", "diffMedals", draft.diffMedals)}
           ${numberField("投資額", "investmentYen", draft.investmentYen)}
           ${numberField("回収額", "returnYen", draft.returnYen)}
@@ -411,8 +410,10 @@
       ["総ゲーム数", "gameCount"],
       ["BIG", "bigCount"],
       ["REG", "regCount"],
+      ["単独REG", "standaloneRegCount"],
+      ["チェリー重複REG", "cherryRegCount"],
       ["ブドウ", "grapeCount"],
-      ["チェリーREG", "cherryRegCount"]
+      ["単独チェリー（ボーナス非重複）", "nonBonusCherryCount"]
     ].map(([label, field]) => counterRow(label, field, draft[field]));
     return `
       <div class="panel">
@@ -458,26 +459,16 @@
     strip.replaceWith(wrapper.firstElementChild);
   }
 
-  function reverseGrapePanel(draft) {
-    return `
-      <div class="panel">
-        <div class="section-title"><h3>差枚からブドウ逆算</h3><span class="muted">参考値</span></div>
-        <p class="notice">逆算ブドウ確率は、差枚数から推定した参考値です。チェリー、リプレイ、ベル、ピエロなどの影響を含むため、実測値とは異なる場合があります。</p>
-        <div class="actions"><button class="secondary" data-action="estimate-grape">差枚から推定する</button></div>
-        ${draft.estimatedGrapeDenominator ? `<p>推定ブドウ確率：<b>${JDL.formatDenominator(Number(draft.estimatedGrapeDenominator), 2)}</b>（差枚から推定）</p>` : ""}
-      </div>
-    `;
-  }
-
   function resultPanel(result) {
     if (!result) return "";
     if (result.error) return `<div class="error">${escapeHtml(result.error)}</div>`;
     if (result.saved) return `<div class="notice">実戦記録を保存しました。</div>`;
-    if (result.grapeEstimate) {
-      const warning = result.grapeEstimate.warning ? `<p class="error">${escapeHtml(result.grapeEstimate.warning)}</p>` : "";
-      return `<div class="panel"><h3>推定ブドウ確率：${JDL.formatDenominator(result.grapeEstimate.estimatedDenominator, 2)}</h3>${warning}<p class="muted">推定ブドウ回数：${Math.round(result.grapeEstimate.estimatedGrapeCount).toLocaleString("ja-JP")}回</p></div>`;
-    }
-    if (!result.ok) return "";
+    if (!result.ok) return result.message ? `<div class="error">${escapeHtml(result.message)}</div>` : "";
+    const detailedEvaluations = [
+      result.evaluations.standaloneReg ? `<div class="card">単独REG：${escapeHtml(result.evaluations.standaloneReg)}</div>` : "",
+      result.evaluations.cherryReg ? `<div class="card">チェリー重複REG：${escapeHtml(result.evaluations.cherryReg)}</div>` : "",
+      result.evaluations.nonBonusCherry ? `<div class="card">単独チェリー：${escapeHtml(result.evaluations.nonBonusCherry)}</div>` : ""
+    ].join("");
     return `
       <div class="panel">
         <div class="section-title"><h3>総合判定</h3><strong>設定${result.topSetting}が最有力 ${result.topPercent.toFixed(1)}%</strong></div>
@@ -489,6 +480,7 @@
           <div class="card">REG：${escapeHtml(result.evaluations.reg)}</div>
           <div class="card">合算：${escapeHtml(result.evaluations.combined)}</div>
           <div class="card">ブドウ：${escapeHtml(result.evaluations.grape)}</div>
+          ${detailedEvaluations}
         </div>
         <p class="notice">${escapeHtml(result.comment)}</p>
       </div>

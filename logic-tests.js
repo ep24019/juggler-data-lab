@@ -46,9 +46,7 @@ const detailedInference = JDL.inferSettings({
   regCount: 22,
   grapeCount: 1030,
   standaloneRegCount: 16,
-  cherryRegCount: 6,
-  nonBonusCherryCount: 165,
-  bonusDetailTracked: true
+  nonBonusCherryCount: 165
 }, machine);
 assert.strictEqual(detailedInference.ok, true);
 assert.strictEqual(detailedInference.usedRegBreakdown, true);
@@ -56,15 +54,23 @@ assert.ok(detailedInference.evaluations.standaloneReg);
 assert.ok(detailedInference.evaluations.cherryReg);
 assert.ok(detailedInference.evaluations.nonBonusCherry);
 
-const mismatchedBreakdown = JDL.validateInput({
+const invalidStandaloneReg = JDL.validateInput({
   gameCount: 1000,
   bigCount: 3,
   regCount: 5,
-  standaloneRegCount: 3,
-  cherryRegCount: 1,
-  bonusDetailTracked: true
+  standaloneRegCount: 6
 });
-assert.ok(mismatchedBreakdown.some((message) => message.includes("REG回数と一致")));
+assert.ok(invalidStandaloneReg.some((message) => message.includes("REG合計を超え")));
+
+const inferredCherryReg = JDL.inferSettings({
+  gameCount: 6000,
+  bigCount: 24,
+  regCount: 22,
+  standaloneRegCount: 16
+}, machine);
+assert.strictEqual(inferredCherryReg.usedRegBreakdown, true);
+assert.strictEqual(inferredCherryReg.regBreakdown.cherryRegCount, 6);
+assert.ok(inferredCherryReg.evaluations.cherryReg);
 
 const placeholderInference = JDL.inferSettings({ gameCount: 1000, bigCount: 3, regCount: 2 }, JDL.getMachine("gogo-juggler-3"));
 assert.strictEqual(placeholderInference.ok, true);

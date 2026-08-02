@@ -23,12 +23,8 @@
       const loaded = { ...fallback, ...(JSON.parse(localStorage.getItem(storageKey)) || {}) };
       const previousDraft = loaded.draft || {};
       loaded.draft = { ...JDL.emptyDraft, ...previousDraft };
-      if (previousDraft.bonusDetailTracked === undefined) {
-        loaded.draft.standaloneRegCount = "";
-        loaded.draft.cherryRegCount = "";
-        loaded.draft.nonBonusCherryCount = "";
-        loaded.draft.bonusDetailTracked = false;
-      }
+      delete loaded.draft.cherryRegCount;
+      delete loaded.draft.bonusDetailTracked;
       loaded.premiumMachineId = JDL.getMachine(loaded.premiumMachineId || loaded.draft.machineId).id;
       loaded.premiumTypeFilter = loaded.premiumTypeFilter || "all";
       loaded.selectedPremiumId = loaded.selectedPremiumId || null;
@@ -82,9 +78,7 @@
       regCount: JDL.intValue(values.regCount),
       grapeCount: values.grapeCount === "" || values.grapeCount == null ? null : Number(values.grapeCount),
       standaloneRegCount: values.standaloneRegCount === "" || values.standaloneRegCount == null ? null : Number(values.standaloneRegCount),
-      cherryRegCount: values.cherryRegCount === "" || values.cherryRegCount == null ? null : Number(values.cherryRegCount),
       nonBonusCherryCount: values.nonBonusCherryCount === "" || values.nonBonusCherryCount == null ? null : Number(values.nonBonusCherryCount),
-      bonusDetailTracked: Boolean(values.bonusDetailTracked),
       diffMedals: values.diffMedals === "" || values.diffMedals == null ? null : Number(values.diffMedals),
       investmentYen: values.investmentYen === "" || values.investmentYen == null ? null : Number(values.investmentYen),
       returnYen: values.returnYen === "" || values.returnYen == null ? null : Number(values.returnYen),
@@ -122,7 +116,6 @@
     const field = event.target.dataset.field;
     if (!field) return;
     state.draft[field] = event.target.value;
-    if (["standaloneRegCount", "cherryRegCount"].includes(field)) state.draft.bonusDetailTracked = true;
     if (field === "investmentYen" || field === "returnYen") {
       const profit = JDL.calcProfit(state.draft);
       const profitBox = document.querySelector("[data-profit-preview]");
@@ -186,7 +179,6 @@
     state.draft.undoStack = state.draft.undoStack || [];
     state.draft.undoStack.push({ field, previous });
     state.draft[field] = Math.max(0, previous + delta);
-    if (["standaloneRegCount", "cherryRegCount"].includes(field)) state.draft.bonusDetailTracked = true;
     saveState();
     render();
   }
@@ -386,9 +378,8 @@
           ${numberField("BIG回数", "bigCount", draft.bigCount)}
           ${numberField("REG回数", "regCount", draft.regCount)}
           ${numberField("単独REG回数", "standaloneRegCount", draft.standaloneRegCount)}
-          ${numberField("チェリー重複REG回数", "cherryRegCount", draft.cherryRegCount)}
           ${numberField("ブドウ回数", "grapeCount", draft.grapeCount)}
-          ${numberField("単独チェリー回数（ボーナス非重複）", "nonBonusCherryCount", draft.nonBonusCherryCount)}
+          ${numberField("チェリー回数（ボーナス非重複）", "nonBonusCherryCount", draft.nonBonusCherryCount)}
           ${numberField("差枚数", "diffMedals", draft.diffMedals)}
           ${numberField("投資額", "investmentYen", draft.investmentYen)}
           ${numberField("回収額", "returnYen", draft.returnYen)}
@@ -411,9 +402,8 @@
       ["BIG", "bigCount"],
       ["REG", "regCount"],
       ["単独REG", "standaloneRegCount"],
-      ["チェリー重複REG", "cherryRegCount"],
       ["ブドウ", "grapeCount"],
-      ["単独チェリー（ボーナス非重複）", "nonBonusCherryCount"]
+      ["チェリー（ボーナス非重複）", "nonBonusCherryCount"]
     ].map(([label, field]) => counterRow(label, field, draft[field]));
     return `
       <div class="panel">
@@ -466,8 +456,8 @@
     if (!result.ok) return result.message ? `<div class="error">${escapeHtml(result.message)}</div>` : "";
     const detailedEvaluations = [
       result.evaluations.standaloneReg ? `<div class="card">単独REG：${escapeHtml(result.evaluations.standaloneReg)}</div>` : "",
-      result.evaluations.cherryReg ? `<div class="card">チェリー重複REG：${escapeHtml(result.evaluations.cherryReg)}</div>` : "",
-      result.evaluations.nonBonusCherry ? `<div class="card">単独チェリー：${escapeHtml(result.evaluations.nonBonusCherry)}</div>` : ""
+      result.evaluations.cherryReg ? `<div class="card">チェリー重複REG（自動算出：${result.regBreakdown.cherryRegCount}回）：${escapeHtml(result.evaluations.cherryReg)}</div>` : "",
+      result.evaluations.nonBonusCherry ? `<div class="card">チェリー（ボーナス非重複）：${escapeHtml(result.evaluations.nonBonusCherry)}</div>` : ""
     ].join("");
     return `
       <div class="panel">

@@ -303,9 +303,7 @@ var JDL = (function () {
     regCount: 0,
     grapeCount: "",
     standaloneRegCount: "",
-    cherryRegCount: "",
     nonBonusCherryCount: "",
-    bonusDetailTracked: false,
     diffMedals: "",
     investmentYen: "",
     returnYen: "",
@@ -366,29 +364,22 @@ var JDL = (function () {
     const regCount = intValue(input.regCount);
     const grape = numberValue(input.grapeCount);
     const standaloneReg = numberValue(input.standaloneRegCount);
-    const cherryReg = numberValue(input.cherryRegCount);
     const nonBonusCherry = numberValue(input.nonBonusCherryCount);
     if (gameCount < 0) errors.push("総ゲーム数は0以上で入力してください。");
     if (bigCount < 0 || regCount < 0) errors.push("BIG/REG回数は0以上で入力してください。");
     if (grape !== null && grape < 0) errors.push("ブドウ回数は0以上で入力してください。");
-    if ([standaloneReg, cherryReg, nonBonusCherry].some((value) => value !== null && value < 0)) {
-      errors.push("単独REG・チェリー重複REG・単独チェリーは0以上で入力してください。");
+    if ([standaloneReg, nonBonusCherry].some((value) => value !== null && value < 0)) {
+      errors.push("単独REG・チェリー回数は0以上で入力してください。");
     }
-    if ([standaloneReg, cherryReg, nonBonusCherry].some((value) => value !== null && !Number.isInteger(value))) {
-      errors.push("単独REG・チェリー重複REG・単独チェリーは整数で入力してください。");
+    if ([standaloneReg, nonBonusCherry].some((value) => value !== null && !Number.isInteger(value))) {
+      errors.push("単独REG・チェリー回数は整数で入力してください。");
     }
     if (bigCount + regCount > gameCount) errors.push("BIG回数 + REG回数 が総ゲーム数を超えています。");
-    if (input.bonusDetailTracked && standaloneReg !== null && standaloneReg > regCount) {
+    if (standaloneReg !== null && standaloneReg > regCount) {
       errors.push("単独REG回数がREG合計を超えています。");
     }
-    if (input.bonusDetailTracked && cherryReg !== null && cherryReg > regCount) {
-      errors.push("チェリー重複REG回数がREG合計を超えています。");
-    }
-    if (input.bonusDetailTracked && standaloneReg !== null && cherryReg !== null && standaloneReg + cherryReg !== regCount) {
-      errors.push("単独REGとチェリー重複REGの合計をREG回数と一致させてください。");
-    }
     if (nonBonusCherry !== null && nonBonusCherry > gameCount) {
-      errors.push("単独チェリー回数が総ゲーム数を超えています。");
+      errors.push("チェリー回数が総ゲーム数を超えています。");
     }
     ["investmentYen", "returnYen"].forEach((key) => {
       const value = numberValue(input[key]);
@@ -450,7 +441,6 @@ var JDL = (function () {
     const regCount = intValue(input.regCount);
     const grapeCount = numberValue(input.grapeCount);
     const standaloneRegInput = numberValue(input.standaloneRegCount);
-    const cherryRegInput = numberValue(input.cherryRegCount);
     const nonBonusCherryCount = numberValue(input.nonBonusCherryCount);
     if (!gameCount) return { ok: false, message: "総ゲーム数が0の場合は設定推測できません。" };
     const hasAnySpec = machine.settings.some((setting) => [
@@ -465,15 +455,9 @@ var JDL = (function () {
 
     const hasRegBreakdown = hasCompleteSettingData(machine, "standaloneRegDenominator")
       && hasCompleteSettingData(machine, "cherryRegDenominator");
-    const useRegBreakdown = Boolean(input.bonusDetailTracked)
-      && hasRegBreakdown
-      && (standaloneRegInput !== null || cherryRegInput !== null);
-    const standaloneRegCount = useRegBreakdown
-      ? (standaloneRegInput ?? Math.max(0, regCount - cherryRegInput))
-      : null;
-    const cherryRegCount = useRegBreakdown
-      ? (cherryRegInput ?? Math.max(0, regCount - standaloneRegInput))
-      : null;
+    const useRegBreakdown = hasRegBreakdown && standaloneRegInput !== null;
+    const standaloneRegCount = useRegBreakdown ? standaloneRegInput : null;
+    const cherryRegCount = useRegBreakdown ? regCount - standaloneRegInput : null;
     const logs = machine.settings.map((setting) => {
       let logLikelihood = 0;
       let used = 0;
@@ -533,6 +517,7 @@ var JDL = (function () {
           : null
       },
       usedRegBreakdown: useRegBreakdown,
+      regBreakdown: useRegBreakdown ? { standaloneRegCount, cherryRegCount } : null,
       comment: makeComment(gameCount, rates, top.settingNo, machine, useRegBreakdown, nonBonusCherryCount !== null)
     };
   }
@@ -551,9 +536,9 @@ var JDL = (function () {
   function makeComment(gameCount, rates, topSetting, machine, usedRegBreakdown, hasNonBonusCherry) {
     const comments = ["設定" + topSetting + "が最有力の参考値です。"];
     comments.push(machine.judgmentNote);
-    if (usedRegBreakdown) comments.push("単独REGとチェリー重複REGを分けて計算しました。");
+    if (usedRegBreakdown) comments.push("チェリー重複REGは、REG回数から単独REG回数を引いて自動計算しました。");
     if (hasNonBonusCherry && !hasCompleteSettingData(machine, "nonBonusCherryDenominator")) {
-      comments.push("単独チェリーは、この機種の設定別確率が未登録のため計算から除外しました。");
+      comments.push("チェリー（ボーナス非重複）は、この機種の設定別確率が未登録のため計算から除外しました。");
     }
     if (rates.reg && rates.big && rates.reg < rates.big) comments.push("REG確率が相対的に強く、高設定寄りの材料です。");
     if (!rates.grape) comments.push("ブドウが未入力のため、推測材料はボーナス中心です。");

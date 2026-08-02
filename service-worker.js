@@ -1,16 +1,17 @@
-const CACHE_NAME = "juggler-data-lab-v6";
+const CACHE_NAME = "jug-lab-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=6",
-  "./logic.js?v=6",
-  "./app.js?v=6",
+  "./styles.css?v=7",
+  "./logic.js?v=7",
+  "./app.js?v=7",
   "./pwa.js",
-  "./pwa.js?v=6",
+  "./pwa.js?v=7",
   "./manifest.webmanifest",
-  "./icons/icon.svg",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/icon-1024.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -26,6 +26,156 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+.launch-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #050507;
+  color: #ffffff;
+  animation: launch-fallback 1ms linear 4s forwards;
+}
+
+.launch-screen.is-complete {
+  animation: launch-exit 460ms ease forwards;
+  pointer-events: none;
+}
+
+.launch-content {
+  display: grid;
+  justify-items: center;
+  width: min(82vw, 390px);
+}
+
+.launch-visual {
+  position: relative;
+  width: min(76vw, 340px);
+  aspect-ratio: 1;
+}
+
+.launch-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.86);
+  filter: brightness(0.12) blur(12px) saturate(0.35);
+  animation: lamp-ignite 1900ms cubic-bezier(0.2, 0.75, 0.25, 1) 180ms forwards;
+}
+
+.launch-flare {
+  position: absolute;
+  top: 21%;
+  right: 7%;
+  width: 58px;
+  height: 58px;
+  opacity: 0;
+  transform: scale(0.2) rotate(18deg);
+  animation: lamp-flare 540ms ease-out 1420ms forwards;
+}
+
+.launch-flare::before,
+.launch-flare::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  content: "";
+  background: #ffffff;
+  box-shadow: 0 0 12px #ffffff, 0 0 24px #ff3cc7;
+  transform: translate(-50%, -50%);
+}
+
+.launch-flare::before {
+  width: 58px;
+  height: 3px;
+}
+
+.launch-flare::after {
+  width: 3px;
+  height: 58px;
+}
+
+.launch-name {
+  min-height: 48px;
+  margin-top: -22px;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 24px rgba(255, 60, 199, 0.55);
+  animation: launch-name-in 480ms ease-out 1700ms forwards;
+}
+
+@keyframes lamp-ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+    filter: brightness(0.08) blur(12px) saturate(0.3);
+  }
+  48% {
+    opacity: 0.72;
+    transform: scale(0.94);
+    filter: brightness(0.58) blur(4px) saturate(0.78);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1.05) blur(0) saturate(1.08);
+  }
+  88% {
+    opacity: 1;
+    transform: scale(1.035);
+    filter: brightness(1.75) blur(0) saturate(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0) saturate(1);
+  }
+}
+
+@keyframes lamp-flare {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(18deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15) rotate(18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.55) rotate(18deg);
+  }
+}
+
+@keyframes launch-name-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes launch-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes launch-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
 button,
 input,
 select,
@@ -50,38 +200,37 @@ button {
   align-items: center;
   padding: 18px 16px 12px;
   color: #fff;
-  background: linear-gradient(135deg, #151515 0%, #2a3038 48%, #bf1f2d 100%);
+  background: #08080b;
+  border-bottom: 1px solid #4b1847;
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: clamp(24px, 6vw, 42px);
+  font-size: 30px;
   letter-spacing: 0;
 }
 
 .topbar p {
   margin: 4px 0 0;
-  color: #ffe27a;
+  color: #ff8cdd;
   font-weight: 700;
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
   flex: 0 0 76px;
   width: 76px;
   height: 76px;
-  border: 5px solid #f4c400;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, #fff7c3 0 25%, #ffe047 26% 56%, #d91628 57% 100%);
-  box-shadow: inset 0 0 0 4px #fff, 0 8px 18px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #050507;
+  box-shadow: 0 0 18px rgba(255, 42, 193, 0.28);
 }
 
-.brand-mark span {
-  color: #1562bc;
-  font-size: 14px;
-  font-weight: 900;
-  text-shadow: 0 1px #fff;
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .tabbar {
@@ -505,6 +654,10 @@ textarea {
     align-items: flex-start;
   }
 
+  .topbar h1 {
+    font-size: 24px;
+  }
+
   .brand-mark {
     flex-basis: 62px;
     width: 62px;
@@ -523,5 +676,18 @@ textarea {
   .install-card {
     margin-right: 10px;
     margin-left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-icon,
+  .launch-flare,
+  .launch-name {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+
+  .launch-screen.is-complete {
+    animation-duration: 120ms;
   }
 }

@@ -3,24 +3,33 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#151515">
+    <meta name="theme-color" content="#050507">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Juggler Lab">
-    <title>Juggler Data Lab</title>
+    <meta name="apple-mobile-web-app-title" content="JUG LAB">
+    <title>JUG LAB</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
-    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="stylesheet" href="styles.css?v=7">
   </head>
   <body>
+    <div class="launch-screen" data-launch-screen aria-hidden="true">
+      <div class="launch-content">
+        <div class="launch-visual">
+          <img class="launch-icon" src="icons/icon-512.png" alt="">
+          <span class="launch-flare"></span>
+        </div>
+        <div class="launch-name">JUG LAB</div>
+      </div>
+    </div>
     <div class="app-shell">
       <header class="topbar">
         <div class="brand-mark" aria-hidden="true">
-          <span>GOGO!</span>
+          <img src="icons/icon-192.png" alt="">
         </div>
         <div>
-          <h1>Juggler Data Lab</h1>
+          <h1>JUG LAB</h1>
           <p>ジャグラー実戦ノート</p>
         </div>
       </header>
@@ -36,8 +45,8 @@
       </nav>
       <main id="app" tabindex="-1"></main>
     </div>
-    <script src="logic.js?v=6"></script>
-    <script src="app.js?v=6"></script>
-    <script src="pwa.js?v=6"></script>
+    <script src="logic.js?v=7"></script>
+    <script src="app.js?v=7"></script>
+    <script src="pwa.js?v=7"></script>
   </body>
 </html>

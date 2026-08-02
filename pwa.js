@@ -5,6 +5,8 @@
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   let deferredInstallPrompt = null;
 
+  finishLaunchAnimation();
+
   window.addEventListener("load", function () {
     injectAppUi();
     updateNetworkStatus();
@@ -36,6 +38,19 @@
 
   window.addEventListener("online", updateNetworkStatus);
   window.addEventListener("offline", updateNetworkStatus);
+
+  function finishLaunchAnimation() {
+    const launchScreen = document.querySelector("[data-launch-screen]");
+    if (!launchScreen) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = reduceMotion ? 180 : 2450;
+    window.setTimeout(function () {
+      launchScreen.classList.add("is-complete");
+      window.setTimeout(function () {
+        launchScreen.remove();
+      }, reduceMotion ? 160 : 520);
+    }, delay);
+  }
 
   function injectAppUi() {
     const shell = document.querySelector(".app-shell");

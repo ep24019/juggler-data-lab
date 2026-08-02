@@ -1,6 +1,6 @@
 {
-  "name": "Juggler Data Lab",
-  "short_name": "Juggler Lab",
+  "name": "JUG LAB",
+  "short_name": "JUG LAB",
   "id": "/juggler-data-lab/",
   "description": "ジャグラー実戦データ、設定推測、収支、予定、プレミア達成をローカルで管理するアプリです。",
   "lang": "ja",
@@ -9,28 +9,34 @@
   "display_override": ["standalone", "minimal-ui", "browser"],
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f8fb",
-  "theme_color": "#151515",
+  "background_color": "#050507",
+  "theme_color": "#050507",
   "categories": ["utilities", "productivity"],
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

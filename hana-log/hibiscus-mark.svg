@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+  <title id="title">ハイビスカス</title>
+  <desc id="desc">赤いハイビスカスと緑の葉のシンボル</desc>
+  <path fill="#1d7b56" d="M60 65C39 56 17 63 8 83c20 7 39 2 52-18Zm4 3c13 9 29 10 47 2-10 19-27 27-47 18Z"/>
+  <g fill="#ee3154">
+    <path d="M59 61C29 60 18 38 30 21c14 1 27 14 29 40Z"/>
+    <path d="M59 61C48 31 63 11 84 14c6 14-1 33-25 47Z"/>
+    <path d="M59 61c20-23 43-18 51 1-7 14-26 20-51-1Z"/>
+    <path d="M59 61c15 24 5 44-14 46-11-10-10-30 14-46Z"/>
+    <path d="M59 61c-18 20-41 13-45-6 9-12 28-14 45 6Z"/>
+  </g>
+  <circle cx="59" cy="61" r="11" fill="#ffd84a"/>
+  <path fill="none" stroke="#ffd84a" stroke-linecap="round" stroke-width="4" d="M60 60c13-7 24-13 36-24"/>
+  <circle cx="98" cy="34" r="4" fill="#ffd84a"/>
+</svg>

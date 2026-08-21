@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HANA LOG">
+  <title>HANA LOG | ハナハナ設定推測</title>
+  <link rel="icon" href="hibiscus-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#input" aria-label="HANA LOG 入力画面へ">
+      <img src="hibiscus-mark.svg" alt="" width="44" height="44">
+      <span><strong>HANA LOG</strong><small>設定推測・実戦記録</small></span>
+    </a>
+    <label class="machine-picker">
+      <span>機種</span>
+      <select id="machineSelect" aria-label="機種を選択"></select>
+    </label>
+    <button class="icon-button" id="resetButton" type="button" title="現在の入力をリセット" aria-label="現在の入力をリセット">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+    </button>
+  </header>
+
+  <nav class="primary-nav" aria-label="メインメニュー">
+    <button class="nav-button active" data-view="input" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>入力</span>
+    </button>
+    <button class="nav-button" data-view="result" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg><span>推測</span>
+    </button>
+    <button class="nav-button" data-view="history" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg><span>履歴</span>
+    </button>
+    <button class="nav-button" data-view="library" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a3 3 0 0 1 3-3h13v17H7a3 3 0 0 0-3 3zm0 0v17m3-7h13"/></svg><span>図鑑</span>
+    </button>
+    <button class="nav-button" data-view="achievements" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5a4 4 0 0 1-8 0zM6 5H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4m-5 1v5m-4 4h8"/></svg><span>実績</span>
+    </button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-input" data-view-panel="input">
+      <div class="view-heading">
+        <div><p class="eyebrow">PLAY DATA</p><h1>実戦データ入力</h1><p id="machineFocus" class="subtle"></p></div>
+        <div class="segment-control" role="group" aria-label="入力モード">
+          <button class="active" data-mode="direct" type="button">直接入力</button>
+          <button data-mode="counter" type="button">カウンター</button>
+        </div>
+      </div>
+
+      <div id="directMode" class="input-mode active">
+        <div class="workspace-grid">
+          <section class="panel data-panel">
+            <div class="panel-heading"><div><span class="step-number">01</span><h2>基本データ</h2></div><span class="status-dot">自動計算</span></div>
+            <div class="field-grid stats-fields">
+              <label><span>総ゲーム数</span><span class="input-suffix"><input id="games" data-entry type="number" min="0" inputmode="numeric" value="0"><em>G</em></span></label>
+              <label><span>BIG回数</span><span class="input-suffix"><input id="big" data-entry type="number" min="0" inputmode="numeric" value="0"><em>回</em></span></label>
+              <label><span>REG回数</span><span class="input-suffix"><input id="reg" data-entry type="number" min="0" inputmode="numeric" value="0"><em>回</em></span></label>
+              <label><span>ベル回数</span><span class="input-suffix"><input id="bell" data-entry type="number" min="0" inputmode="numeric" value="0"><em>回</em></span></label>
+              <label><span>BIG中スイカ</span><span class="input-suffix"><input id="bigWatermelon" data-entry type="number" min="0" inputmode="numeric" value="0"><em>回</em></span></label>
+              <label data-machine-feature="regWatermelon"><span>REG中スイカ成功</span><span class="input-suffix"><input id="regWatermelon" data-entry type="number" min="0" inputmode="numeric" value="0"><em>回</em></span></label>
+            </div>
+            <div id="liveRates" class="live-rates" aria-live="polite"></div>
+          </section>
+
+          <section class="panel lamp-panel">
+            <div class="panel-heading"><div><span class="step-number hot">02</span><h2>ランプ示唆</h2></div><span class="priority-badge">重要指標</span></div>
+            <p class="panel-note">見た色とタイミングを記録。色・奇偶比率・出現回数を総合評価します。</p>
+            <div id="lampQuickInput" class="lamp-quick-input"></div>
+            <button id="openLampDialog" class="secondary-button full" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>詳細なランプ示唆を追加
+            </button>
+            <div id="lampList" class="signal-list"></div>
+          </section>
+        </div>
+
+        <section class="panel optional-panel">
+          <div class="panel-heading"><div><span class="step-number">03</span><h2>実戦メモ</h2></div><button class="text-button" id="fillSample" type="button">サンプル入力</button></div>
+          <div class="field-grid details-fields">
+            <label><span>実戦日</span><input id="playDate" data-entry type="date"></label>
+            <label><span>店舗名</span><input id="store" data-entry type="text" autocomplete="organization" placeholder="例：ハナホール栄店"></label>
+            <label><span>台番号</span><input id="machineNumber" data-entry type="text" inputmode="numeric" placeholder="例：128"></label>
+            <label><span>差枚数</span><span class="input-suffix"><input id="coins" data-entry type="number" inputmode="numeric" value="0"><em>枚</em></span></label>
+            <label><span>投資額</span><span class="input-suffix"><input id="investment" data-entry type="number" min="0" inputmode="numeric" value="0"><em>円</em></span></label>
+            <label><span>回収額</span><span class="input-suffix"><input id="returnAmount" data-entry type="number" min="0" inputmode="numeric" value="0"><em>円</em></span></label>
+            <label class="wide"><span>メモ</span><textarea id="memo" data-entry rows="3" placeholder="展開、店内状況、ランプの見間違いメモなど"></textarea></label>
+          </div>
+        </section>
+      </div>
+
+      <div id="counterMode" class="input-mode">
+        <section class="counter-board">
+          <div class="counter-topline"><div><span class="live-indicator"></span>カウンター稼働中</div><button id="undoButton" class="icon-text-button" type="button"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5m-5-5h9a6 6 0 0 1 6 6"/></svg>取り消す</button></div>
+          <div id="counterGrid" class="counter-grid"></div>
+          <section class="counter-lamp-entry">
+            <div class="counter-section-heading"><strong>ランプ示唆</strong><small>回数を直接入力</small></div>
+            <div id="counterLampQuickInput" class="lamp-quick-input compact"></div>
+          </section>
+          <div class="counter-actions">
+            <button class="secondary-button" id="counterLamp" type="button">ランプ詳細入力</button>
+            <button class="secondary-button" id="counterReach" type="button">リーチ目</button>
+            <button class="secondary-button" id="counterPremium" type="button">プレミア</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="sticky-action">
+        <div><strong id="stickySummary">データを入力してください</strong><span>入力内容は自動保存されます</span></div>
+        <button id="estimateButton" class="primary-button" type="button">設定推測を見る<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </section>
+
+    <section class="view" id="view-result" data-view-panel="result">
+      <div class="view-heading"><div><p class="eyebrow">ESTIMATE</p><h1>設定推測</h1><p class="subtle">ボーナス・小役・ランプ出現率を統計的に評価します。</p></div><button id="saveSession" class="primary-button compact" type="button">実戦履歴に保存</button></div>
+      <div id="resultEmpty" class="empty-state"><img src="hibiscus-mark.svg" alt="" width="80"><h2>まだ推測データがありません</h2><p>実戦データを入力すると、設定1〜6の可能性を比較できます。</p><button class="secondary-button" data-go="input" type="button">入力画面へ</button></div>
+      <div id="resultContent" class="result-content" hidden>
+        <section class="verdict-band">
+          <div class="verdict-copy"><p class="eyebrow light">総合判定</p><h2 id="verdictTitle"></h2><div id="confidence" class="confidence"></div><p id="verdictNote"></p></div>
+          <div class="probability-dial"><span id="topProbability">0</span><small>%</small><em>最有力</em></div>
+        </section>
+        <div class="result-grid">
+          <section class="panel chart-panel"><div class="panel-heading"><h2>設定別可能性</h2><span id="sampleQuality" class="status-dot"></span></div><div id="probabilityChart" class="probability-chart"></div></section>
+          <section class="panel evidence-panel"><div class="panel-heading"><h2>判断材料</h2><span id="evidenceCount" class="count-badge"></span></div><div id="evidenceList"></div></section>
+        </div>
+        <section class="panel comment-panel"><div class="comment-icon"><img src="hibiscus-mark.svg" alt="" width="46"></div><div><h2>ランプ示唆コメント</h2><p id="resultComment"></p></div></section>
+        <section class="panel reference-panel"><div class="panel-heading"><h2>機種別参考値</h2><span>内蔵マスター</span></div><div class="table-scroll"><table><thead><tr><th>設定</th><th>BIG</th><th>REG</th><th>合算</th><th>ベル</th><th>BIG中スイカ</th></tr></thead><tbody id="specTable"></tbody></table></div><p class="reference-note">ボーナスは公開スペック、ベル・BIG中スイカは公表値または実戦参考値を含みます。推測用途の目安としてご利用ください。</p></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-history" data-view-panel="history">
+      <div class="view-heading"><div><p class="eyebrow">PLAY HISTORY</p><h1>実戦履歴</h1><p class="subtle">収支と推測結果を端末内に保存します。</p></div><button id="exportButton" class="secondary-button" type="button">JSONバックアップ</button></div>
+      <div id="historySummary" class="summary-strip"></div>
+      <div class="history-layout">
+        <section class="panel calendar-panel"><div class="calendar-header"><button id="prevMonth" class="icon-button" aria-label="前月" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="calendarTitle"></h2><button id="nextMonth" class="icon-button" aria-label="翌月" type="button"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="weekday-row"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div id="calendarGrid" class="calendar-grid"></div><div id="monthBars" class="month-bars"></div></section>
+        <section class="panel history-list-panel"><div class="panel-heading"><h2>保存した実戦</h2><span id="historyCount" class="count-badge"></span></div><div id="historyList" class="history-list"></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-library" data-view-panel="library">
+      <div class="view-heading"><div><p class="eyebrow">COLLECTION</p><h1>ハナハナ図鑑</h1><p class="subtle">自分で見つけた停止形と光り方を残せます。</p></div></div>
+      <div class="segment-control library-tabs" role="group" aria-label="図鑑の種類"><button class="active" data-library="reach" type="button">リーチ目図鑑</button><button data-library="premium" type="button">プレミア光り方</button></div>
+      <div id="libraryStats" class="collection-progress"></div>
+      <div id="reachLibrary" class="library-section active"><div class="section-toolbar"><div><h2>リーチ目カテゴリ</h2><p>写真だけで自動判定せず、メモと一緒に保存します。</p></div><button id="addReachButton" class="primary-button compact" type="button">リーチ目を登録</button></div><div id="reachGrid" class="collection-grid"></div></div>
+      <div id="premiumLibrary" class="library-section"><div class="section-toolbar"><div><h2>プレミア光り方</h2><p>機種ごとの演出を達成登録できます。</p></div><button id="addPremiumButton" class="primary-button compact" type="button">光り方を登録</button></div><div id="premiumGrid" class="collection-grid"></div></div>
+    </section>
+
+    <section class="view" id="view-achievements" data-view-panel="achievements">
+      <div class="view-heading"><div><p class="eyebrow">ACHIEVEMENTS</p><h1>実績・称号</h1><p class="subtle">実戦の積み重ねを、ハナハナ専用の称号で記録します。</p></div></div>
+      <section id="titleHero" class="title-hero"></section>
+      <div id="achievementGrid" class="achievement-grid"></div>
+      <section class="notice-band"><strong>ご利用上の注意</strong><p>本アプリの設定推測は、入力データとランプ示唆情報をもとにした参考値です。実際の設定を保証するものではありません。写真撮影は店舗のルールに従ってください。</p></section>
+    </section>
+  </main>
+
+  <dialog id="lampDialog" class="app-dialog">
+    <form method="dialog" id="lampForm">
+      <div class="dialog-heading"><div><p class="eyebrow">LAMP SIGNAL</p><h2>ランプ示唆を追加</h2></div><button class="icon-button" value="cancel" aria-label="閉じる" type="submit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="field-grid dialog-fields">
+        <label><span>発生タイミング</span><select id="lampTiming"></select></label>
+        <label><span>ボーナス種別</span><select id="lampBonus"></select></label>
+        <label><span>ランプ種別</span><select id="lampType"></select></label>
+        <label><span>ランプ色</span><select id="lampColor"></select></label>
+        <label><span>回数</span><input id="lampCount" type="number" min="1" value="1"></label>
+        <label class="wide"><span>メモ</span><input id="lampMemo" type="text" placeholder="見間違いの可能性など"></label>
+      </div>
+      <div id="lampMatchInfo" class="match-info"></div>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit">キャンセル</button><button class="primary-button compact" id="confirmLamp" value="default" type="submit">追加する</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="collectionDialog" class="app-dialog">
+    <form method="dialog" id="collectionForm">
+      <div class="dialog-heading"><div><p class="eyebrow">COLLECTION</p><h2 id="collectionDialogTitle">図鑑に登録</h2></div><button class="icon-button" value="cancel" aria-label="閉じる" type="submit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <input id="collectionKind" type="hidden">
+      <div class="field-grid dialog-fields">
+        <label class="wide"><span>カテゴリ / 光り方</span><select id="collectionItem"></select></label>
+        <label><span>発生ゲーム</span><span class="input-suffix"><input id="collectionGame" type="number" min="0"><em>G</em></span></label>
+        <label><span>結果</span><select id="collectionResult"><option>BIG</option><option>REG</option><option>不明</option></select></label>
+        <label class="wide"><span>写真（任意・1MBまで）</span><input id="collectionPhoto" type="file" accept="image/*"></label>
+        <label class="wide"><span>メモ</span><textarea id="collectionMemo" rows="3" placeholder="停止形、違和感、発生タイミングなど"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit">キャンセル</button><button class="primary-button compact" id="confirmCollection" value="default" type="submit">達成登録</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="estimator-core.js?v=20260807-1"></script>
+  <script src="calibration/production-weights.js?v=20260807-1"></script>
+  <script src="app.js?v=20260807-1"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js"));
+    }
+  </script>
+</body>
+</html>

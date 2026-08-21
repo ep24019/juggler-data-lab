@@ -3,7 +3,7 @@ const JDL = require("./logic.js");
 
 assert.strictEqual(JDL.machines.length, 9);
 assert.ok(JDL.machines.every((machine) => machine.settings.length === 6));
-assert.ok(JDL.machines.slice(0, 8).every((machine) => machine.settings.every((setting) => Number.isFinite(setting.bigDenominator) && Number.isFinite(setting.regDenominator) && Number.isFinite(setting.grapeDenominator))));
+assert.ok(JDL.machines.every((machine) => machine.settings.every((setting) => Number.isFinite(setting.bigDenominator) && Number.isFinite(setting.regDenominator) && Number.isFinite(setting.grapeDenominator))));
 assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineId === machine.id)));
 assert.ok(JDL.machines.every((machine) => machine.premiums.every((premium) => premium.machineName === machine.name)));
 
@@ -39,6 +39,28 @@ const inference = JDL.inferSettings({ gameCount: 3500, bigCount: 14, regCount: 1
 assert.strictEqual(inference.ok, true);
 assert.strictEqual(inference.probabilities.length, 6);
 assert.ok(Math.abs(inference.probabilities.reduce((sum, item) => sum + item.percent, 0) - 100) < 0.0001);
+assert.strictEqual(inference.bands.length, 3);
+assert.ok(Math.abs(inference.bands.reduce((sum, item) => sum + item.percent, 0) - 100) < 0.0001);
+assert.ok(inference.candidates.length >= 1);
+
+const neoReference = JDL.inferSettings({
+  gameCount: 1000,
+  bigCount: 4,
+  regCount: 1,
+  grapeCount: 175
+}, machine);
+const neoExpected = [24.55, 23.58, 19.19, 14.08, 11.58, 7.02];
+neoReference.probabilities.forEach((item, index) => {
+  assert.ok(Math.abs(item.percent - neoExpected[index]) < 0.1);
+});
+assert.strictEqual(neoReference.confidence.value, 1);
+assert.strictEqual(neoReference.confidence.label, "非常に低い");
+
+const shortGameReference = JDL.inferSettings({ gameCount: 1000, bigCount: 5, regCount: 5 }, machine);
+const shortGameExpected = [8.4, 9.9, 13.7, 18.9, 22.2, 26.9];
+shortGameReference.probabilities.forEach((item, index) => {
+  assert.ok(Math.abs(item.percent - shortGameExpected[index]) < 0.15);
+});
 
 const detailedInference = JDL.inferSettings({
   gameCount: 6000,
@@ -72,9 +94,42 @@ assert.strictEqual(inferredCherryReg.usedRegBreakdown, true);
 assert.strictEqual(inferredCherryReg.regBreakdown.cherryRegCount, 6);
 assert.ok(inferredCherryReg.evaluations.cherryReg);
 
+const zeroStandaloneReg = JDL.inferSettings({
+  gameCount: 1000,
+  bigCount: 4,
+  regCount: 1,
+  standaloneRegCount: 0
+}, machine);
+assert.strictEqual(zeroStandaloneReg.evaluations.standaloneReg, "未発生");
+
 const placeholderInference = JDL.inferSettings({ gameCount: 1000, bigCount: 3, regCount: 2 }, JDL.getMachine("gogo-juggler-3"));
 assert.strictEqual(placeholderInference.ok, true);
 assert.strictEqual(placeholderInference.probabilities.length, 6);
+
+const aeInference = JDL.inferSettings({ gameCount: 3000, bigCount: 11, regCount: 8, grapeCount: 470 }, JDL.getMachine("im-juggler-ex-ae"));
+assert.strictEqual(aeInference.ok, true);
+assert.strictEqual(aeInference.probabilities.length, 6);
+
+JDL.machines.forEach((targetMachine) => {
+  targetMachine.settings.forEach((setting) => {
+    const gameCount = 7000;
+    const theoreticalInput = {
+      gameCount,
+      bigCount: Math.round(gameCount / setting.bigDenominator),
+      regCount: Math.round(gameCount / setting.regDenominator),
+      grapeCount: Math.round(gameCount / setting.grapeDenominator)
+    };
+    if (setting.standaloneRegDenominator && setting.cherryRegDenominator) {
+      theoreticalInput.standaloneRegCount = Math.round(gameCount / setting.standaloneRegDenominator);
+    }
+    if (setting.nonBonusCherryDenominator) {
+      theoreticalInput.nonBonusCherryCount = Math.round(gameCount / setting.nonBonusCherryDenominator);
+    }
+    const result = JDL.inferSettings(theoreticalInput, targetMachine);
+    assert.strictEqual(result.ok, true);
+    assert.ok(result.candidates.includes(setting.settingNo));
+  });
+});
 
 const report = JDL.monthlyReport([
   { date: "2026-07-01", profitYen: 8000, investmentYen: 10000, returnYen: 18000, gameCount: 1000, bigCount: 4, regCount: 3 },

@@ -459,10 +459,19 @@
       result.evaluations.cherryReg ? `<div class="card">チェリー重複REG（自動算出：${result.regBreakdown.cherryRegCount}回）：${escapeHtml(result.evaluations.cherryReg)}</div>` : "",
       result.evaluations.nonBonusCherry ? `<div class="card">チェリー（ボーナス非重複）：${escapeHtml(result.evaluations.nonBonusCherry)}</div>` : ""
     ].join("");
+    const candidateText = result.candidates.map((settingNo) => `設定${settingNo}`).join("・");
+    const bandCards = result.bands.map((band) => `
+      <div class="card stat">
+        <span>${escapeHtml(band.label)}</span>
+        <strong>${band.percent.toFixed(1)}%</strong>
+      </div>
+    `).join("");
     return `
       <div class="panel">
-        <div class="section-title"><h3>総合判定</h3><strong>設定${result.topSetting}が最有力 ${result.topPercent.toFixed(1)}%</strong></div>
-        <p>信頼度：${result.confidence.text}</p>
+        <div class="section-title"><h3>総合判定</h3><strong>最有力候補 設定${result.topSetting} ${result.topPercent.toFixed(1)}%</strong></div>
+        <p>有力候補（合計70%以上）：${escapeHtml(candidateText)}</p>
+        <p>信頼度：${result.confidence.text}（${escapeHtml(result.confidence.label)}）</p>
+        <div class="grid three">${bandCards}</div>
         <h4>設定別可能性</h4>
         ${probabilityBars(result.probabilities)}
         <div class="grid two">

@@ -306,6 +306,11 @@ button {
   font-weight: 700;
 }
 
+.tabbar button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .tabbar button.active,
 .segmented button.active,
 .primary {
